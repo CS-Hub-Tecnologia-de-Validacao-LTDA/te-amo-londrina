@@ -13,7 +13,7 @@ const fotos=new Map(ler('fotos').fotos.map(f=>[f.id,f]));
 const {imagens,locais,circulos}=colecao({ler,lugares,fotos,ld});
 
 test('todas as fotos abrem pelo atlas leve, com créditos e sem o mapa WebGL',()=>{
-  assert.match(capa,/href="\/atlas\/"/);
+  assert.match(capa,/href="\/te-amo-londrina\/atlas\/"/);
   assert.equal(imagens.length,fotos.size);
   assert.deepEqual(new Set(imagens.map(f=>f.id)),new Set(fotos.keys()));
   for(const f of imagens) {

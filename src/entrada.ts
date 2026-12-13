@@ -1,12 +1,21 @@
 import { montarRetomada } from './lib/viagem';
 import { tentarRecarregarPorNovaVersao } from './lib/chunkRecovery';
 import { abreAtlas, lerEndereco } from './lib/destino';
+import { BASE, semBase } from './lib/rotas';
+import { registrarUsoNcs } from './lib/usoNcs';
 import './styles/memorias.css';
 import '@fontsource/fraunces/latin-700.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
 import './styles/capa.css';
 import './styles/passeios.css';
 import { montarPasseios } from './passeios';
+
+// Telemetria agregada sem cookies / sem PII para a NCS (somente sob ncs.org.br)
+registrarUsoNcs('abriu', 'sessao');
+const caminhoAtual = semBase(location.pathname);
+if (caminhoAtual.startsWith('/escola') || caminhoAtual.startsWith('/agenda-2030')) {
+  registrarUsoNcs('escola', caminhoAtual);
+}
 
 // As páginas de compartilhamento já chegam com título, foto e texto no HTML.
 // Só o atlas usa o motor de mapas. As capas e as histórias funcionam sem ele.
@@ -24,6 +33,7 @@ if (retrato && abreAtlas(new URLSearchParams(location.search))) {
   } catch { /* a ficha continua acessível */ }
   location.replace(url.href);
 } else if (document.getElementById('app') && abreAtlas(url.searchParams)) {
+  registrarUsoNcs('explorou_mapa', 'sessao');
   try {
     const item = sessionStorage.getItem('te-amo:reabrir');
     sessionStorage.removeItem('te-amo:reabrir');
@@ -32,11 +42,11 @@ if (retrato && abreAtlas(new URLSearchParams(location.search))) {
         && ['explorar', 'roteiros'].includes(contexto.painel.aba))
       history.replaceState({ ...history.state, painel: contexto.painel }, '');
   } catch { /* a ficha continua acessível */ }
-  // Mesmo partindo de /?mapa=1, fotos e arquivos relativos continuam na raiz
-  // ao usar pushState para endereços como /lugar/museu-historico/.
+  // Mesmo partindo de /te-amo-londrina/?mapa=1, fotos e arquivos relativos continuam sob BASE
+  // ao usar pushState para endereços como /te-amo-londrina/lugar/museu-historico/.
   if (!document.querySelector('base')) {
     const base = document.createElement('base');
-    base.href = '/';
+    base.href = BASE + '/';
     document.head.prepend(base);
   }
   document.getElementById('edicao')?.remove();
@@ -68,20 +78,32 @@ if (retrato && abreAtlas(new URLSearchParams(location.search))) {
   document.getElementById('app')?.remove();
   const retomada = document.querySelector<HTMLElement>('.retomada');
   if (retomada) montarRetomada(retomada);
+  if (retrato) {
+    registrarUsoNcs('lugar', retrato.dataset.retrato);
+    retrato.querySelectorAll<HTMLAnchorElement>('[data-gps-cta]').forEach(a => {
+      a.addEventListener('click', () => registrarUsoNcs('rota_gps', retrato.dataset.retrato));
+    });
+  }
   if (retrato || indice) void import('./lugares').then(m => {
     if (retrato) m.abrirRetrato(retrato);
     if (indice) m.abrirIndice(indice);
   }).catch(() => tentarRecarregarPorNovaVersao());
   const bussola = document.querySelector<HTMLElement>('[data-bussola]');
-  if (bussola) void import('./bussola').then(m => m.abrirBussola(bussola))
-    .catch(() => tentarRecarregarPorNovaVersao());
+  if (bussola) {
+    if (bussola.dataset.bussola === 'partida') registrarUsoNcs('bussola', semBase(location.pathname));
+    void import('./bussola').then(m => m.abrirBussola(bussola))
+      .catch(() => tentarRecarregarPorNovaVersao());
+  }
   const atlas = document.querySelector<HTMLElement>('[data-colecao]');
   if (atlas) void import('./atlas').then(m=>m.abrirAtlas(atlas)).catch(()=>{
     if (tentarRecarregarPorNovaVersao()) return;
     atlas.querySelector('.at-instrucao')!.textContent='Não foi possível abrir o atlas. Tente recarregar a página.';
   });
   const bilhetes = document.querySelector<HTMLElement>('[data-passeios]');
-  if (bilhetes) montarPasseios(bilhetes);
+  if (bilhetes) {
+    if (bilhetes.dataset.passeios) registrarUsoNcs('passeio', bilhetes.dataset.passeios);
+    montarPasseios(bilhetes);
+  }
   const compartilhar = document.querySelector<HTMLButtonElement>('#enviar');
   const mensagem = document.getElementById('aviso-envio');
   if (compartilhar && mensagem && (navigator.share || navigator.clipboard)) {

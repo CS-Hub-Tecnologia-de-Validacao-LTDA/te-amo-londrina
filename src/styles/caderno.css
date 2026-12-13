@@ -1,6 +1,6 @@
 @font-face {
   font-family:'Caveat'; font-style:normal; font-weight:600; font-display:swap;
-  src:url('/fontes/caveat.woff') format('woff');
+  src:url('/te-amo-londrina/fontes/caveat.woff') format('woff');
 }
 :root {
   --manuscrita:'Caveat',cursive;
@@ -49,7 +49,7 @@
 .ficha-drawer .ficha-body { padding:21px clamp(19px,4vw,28px) 32px; }
 .ficha-body .ficha-meta-linha { font-size:.8rem; }
 .ficha-hero+.ficha-body .ficha-meta-linha { padding-right:50px; }
-.ficha-hero+.ficha-body:before { content:''; position:absolute; top:-29px; right:15px; width:62px; height:62px; transform:rotate(12deg); border-radius:50%; background:var(--papel) url('/carimbo.svg') center/contain no-repeat; pointer-events:none; }
+.ficha-hero+.ficha-body:before { content:''; position:absolute; top:-29px; right:15px; width:62px; height:62px; transform:rotate(12deg); border-radius:50%; background:var(--papel) url('/te-amo-londrina/carimbo.svg') center/contain no-repeat; pointer-events:none; }
 .ficha-body .ficha-titulo { color:var(--tinta); font:600 clamp(1.92rem,5.1vw,2.32rem)/1.04 var(--font-display); letter-spacing:-.038em; text-wrap:balance; margin:8px 0; }
 .ficha-body .ficha-sub { font-size:.85rem; }
 .ficha-body .ficha-resumo { font:1.2rem/1.48 Georgia,serif; text-wrap:pretty; }

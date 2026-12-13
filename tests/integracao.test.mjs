@@ -53,12 +53,13 @@ test('os dois sentidos da ponte aceitam somente os percursos de cada parada',()=
     assert.deepEqual(percursos[id].toSorted(),roteiros.filter(r=>r.paradas.includes(id)).map(r=>r.id).toSorted());
     for(const [a,b] of [[pr,ld],[ld,pr]]) for(const passeio of [null,...percursos[a]]) for(const mapa of [false,true]){
       const ida=new URL(ponte(a,passeio,new URLSearchParams('q=privado'),mapa).href);
-      assert.equal(ida.hostname,b===ld?'teamolondrina.com.br':'teamoparana.com.br');
+      assert.equal(ida.hostname,'ncs.org.br');
+      assert.ok(ida.pathname.startsWith(b===ld?'/te-amo-londrina/':'/te-amo-parana/'));
       assert.ok(!ida.href.includes('privado'));
       const volta=new URL(ponte(b,null,ida.searchParams,false).href);
       assert.equal(volta.searchParams.get(mapa?'roteiro':'passeio'),passeio);
       if(mapa) assert.equal(volta.searchParams.get('lugar'),a);
-      else assert.equal(volta.pathname,'/lugar/'+a+'/');
+      else assert.equal(volta.pathname,(a===ld?'/te-amo-londrina':'/te-amo-parana')+'/lugar/'+a+'/');
     }
   }
   assert.equal(ponte('externo',null,new URLSearchParams(),false),undefined);

@@ -121,7 +121,7 @@ export async function imprimir({local, foto, titulo: nome, serie, etiqueta, capa
     texto(local,61,371,papel,'Livro',local==='Londrina'?118:148,546);
   } else titulo(nome,papel);
   texto(etiqueta,72,455,sol,'Mao',42,532);
-  texto(capa ? 'teamo'+(local==='Londrina'?'londrina':'parana')+'.com.br' : 'Te Amo '+local,71,573,papel,'Tipo',24,530);
+  texto(capa ? 'ncs.org.br/te-amo-'+(local==='Londrina'?'londrina':'parana') : 'Te Amo '+local+' · NCS',71,573,papel,'Tipo',24,530);
   if (foto) {
     const img = await loadImage('public/'+foto.arquivo);
     const s = Math.max(480/img.width,480/img.height);

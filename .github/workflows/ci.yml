@@ -1,4 +1,4 @@
-name: CI — Visite Londrina
+name: CI — Te Amo Londrina
 
 on:
   push:
@@ -34,3 +34,6 @@ jobs:
 
       - name: Build de produção
         run: pnpm build
+
+      - name: Auditoria SEO e impacto NCS pós-build
+        run: pnpm test:seo

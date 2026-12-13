@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { agrupar, posicao, prancha } from './cartografia.mjs';
+import { BASE, IRMA_URL, SITE_URL, altFoto, jsonLdColecao, rodapeInstitucionalHtml } from './seo-jsonld.mjs';
 
-// Alterna distâncias, luzes e épocas antes de percorrer o restante do acervo.
 const aberturaPR = ['foz-cataratas-garganta','cac-lago-capivaras','mga-catedral-noite',
   'lnd-museu-historico-2026-prado','tbg-canion-guartela-foto','cst-moinho-castrolanda',
   'pg-buraco-padre-cach','gpv-parque-lago','cwb-passeio-1900','cwb-passeio-ponte',
@@ -51,22 +51,21 @@ function controles(sala=false) {
   </div>`;
 }
 export async function atlas(op) {
-  const {h,ld,local,publicar,fotos}=op;
+  const {h,ld,local,publicar,fotos,lugares}=op;
   const {imagens,locais,circulos}=colecao(op);
   const f=imagens[0], a=locais[0];
-  const irma=ld?'Paraná':'Londrina';
-  const outro=ld?'https://teamoparana.com.br':'https://teamolondrina.com.br';
-  const titulo='Atlas fotográfico';
+  const irma='Paraná';
+  const outro=IRMA_URL;
+  const titulo='Atlas fotográfico de Londrina';
   const dados={imagens,locais,grupos:circulos.map(g=>g.locais.flatMap(l=>l.fotos))};
-  const nome=l=>(ld?'':l.local+' · ')+l.nome;
+  const nome=l=>l.nome;
   const pinos=circulos.map((g,i)=>{
-    const nomes=[...new Set(g.locais.map(l=>ld?l.nome:l.local))].join(', ');
+    const nomes=[...new Set(g.locais.map(l=>l.nome))].join(', ');
     const label=g.total+(g.total===1?' foto em ':' fotos em ')+nomes;
     return `<button type="button" aria-label="${h(label)}" title="${h(label)}" data-grupo-foto="${i}" style="left:${g.x/6}%;top:${g.y/4.5}%"><span>${g.total}</span></button>`;
   }).join('');
-  // Só a imagem da conversa em exibição entra no DOM e pede rede ao outro caderno.
   const pares=op.ler('olhares').map(par=>{
-    const aqui=par.imagens[ld?1:0], la=par.imagens[ld?0:1];
+    const aqui=par.imagens[1], la=par.imagens[0];
     assert(fotos.has(aqui.id) && /^fotos\/[\w.-]+$/.test(la.arquivo));
     const destino=outro+'/atlas/#'+la.id;
     return `<template data-par-atlas="${h(aqui.id)}">
@@ -76,19 +75,21 @@ export async function atlas(op) {
           <small>Dois olhares · ${h(aqui.cidade)} e ${h(la.cidade)}</small>
           <h2>${h(par.titulo)}</h2>
           <p>${h(par.pergunta)}</p>
-          <a class="at-comparar" href="/olhares/${h(par.slug)}/">Ver lado a lado</a>
+          <a class="at-comparar" href="${BASE}/olhares/${h(par.slug)}/">Ver lado a lado</a>
           <a class="at-comparar" href="${h(destino)}">Seguir para ${h(la.cidade)}</a>
           <div class="at-credito">${h(la.cidade)} · <a href="${h(la.origem)}" target="_blank" rel="noopener noreferrer">${h(la.autor)}</a> · <a href="${h(la.licencaUrl)}" target="_blank" rel="noopener noreferrer">${h(la.licenca)}</a> · recorte</div>
         </div>
       </div></template>`;
   }).join('');
   const css=readFileSync('src/styles/atlas.css');
-  const estilo='/assets/atlas-'+createHash('sha256').update(css).digest('hex').slice(0,12)+'.css';
-  writeFileSync('dist'+estilo,css);
+  const estiloPath='/assets/atlas-'+createHash('sha256').update(css).digest('hex').slice(0,12)+'.css';
+  writeFileSync('dist'+estiloPath,css);
+  const estilo=BASE+estiloPath;
+  const desc = 'Veja Londrina em '+imagens.length+' fotografias de licença aberta com créditos TASL. Escolha pelo mapa ou abra a apresentação com trilha sonora.';
   const html=`<main id="edicao" class="atlas" data-colecao="${outro}">
     <template id="dados-atlas">${h(JSON.stringify(dados))}</template>
     <header class="at-faixa">
-      <a href="/">← Te Amo ${local}</a>
+      <a href="${BASE}/">← Te Amo ${local}</a>
       <h1>Atlas <em>fotográfico</em></h1>
       <a class="at-irma" href="${outro}/atlas/">Te Amo ${irma} ↗</a>
     </header>
@@ -97,22 +98,22 @@ export async function atlas(op) {
         <div class="at-regua"><span class="at-contagem">${local} · ${imagens.length} fotos</span><button class="at-saltar" type="button">Ver mapa <span aria-hidden="true">↓</span></button>${controles()}</div>
         <figure>
           <button class="at-visor" id="ampliar-atlas" type="button" aria-label="Ampliar fotografia e abrir projeção">
-            <img src="/${h(f.arquivo)}" fetchpriority="high" alt="${h(f.legenda)}"/>
+            <img src="${BASE}/${h(f.arquivo)}" fetchpriority="high" alt="${h(altFoto(f,lugares.get(a.id)))}"/>
             <span>${maior} Ampliar</span>
           </button>
           <figcaption>
             <div class="at-recado" aria-live="polite" aria-atomic="true">
-              <h2 data-titulo>${h(ld?a.nome:a.local)}</h2>
+              <h2 data-titulo>${h(a.nome)}</h2>
               <p data-legenda>${h(f.legenda)}</p>
             </div>
             <p class="at-credito" data-fonte><a href="${h(f.origem)}">${h(f.autor)}</a> · <a href="${h(f.licencaUrl)}">${h(f.licenca)}</a></p>
           </figcaption>
         </figure>
         <div class="at-links">
-          <a data-ficha href="/lugar/${a.id}/">Conhecer o lugar</a>
+          <a data-ficha href="${BASE}/lugar/${a.id}/">Conhecer o lugar</a>
           <a data-passeio hidden>Passeio</a>
           <a data-cronica hidden>Memória</a>
-          <a data-detalhe href="/foto/${f.id}/">Ficha da foto</a>
+          <a data-detalhe href="${BASE}/foto/${f.id}/">Ficha da foto</a>
           <button type="button" id="at-partilhar" hidden>Compartilhar</button>
         </div>
         <span class="at-credito" id="at-retorno" role="status"></span>
@@ -132,12 +133,13 @@ export async function atlas(op) {
         <div class="at-mapa">${prancha(ld)}${pinos}<i id="at-alvo" hidden></i></div>
         <p class="at-instrucao" role="status">Toque nos números para ver as fotos.</p>
         <button type="button" data-estudo>Acervo para estudo · ${locais.filter(l=>!l.xy).reduce((n,l)=>n+l.fotos.length,0)} fotos</button>
-        <div class="at-origem">${ld?'Limites · IPPUL, Lei 13.718 · Dados © OpenStreetMap · Detalhe em outra escala':'Limites · IBGE · Rios © OpenStreetMap'}</div>
+        <div class="at-origem">Limites · IPPUL, Lei 13.718 · Dados © OpenStreetMap · Detalhe em outra escala</div>
       </section>
     </div>
     ${pares}
     <aside id="at-conversa" aria-label="Outra fotografia do mesmo tema"></aside>
-    <footer class="at-fim"><a href="/?mapa=1">Mapa interativo</a><a href="/passeios/">Passeios</a><a href="/?galeria=1">Galeria</a><a class="at-irma" href="${outro}/atlas/">Atlas · ${irma} ↗</a></footer>
+    <footer class="at-fim"><a href="${BASE}/?mapa=1">Mapa interativo</a><a href="${BASE}/passeios/">Passeios</a><a href="${BASE}/?galeria=1">Galeria</a><a href="${BASE}/sobre/">Sobre &amp; NCS</a><a class="at-irma" href="${outro}/atlas/">Atlas · ${irma} ↗</a></footer>
+    ${rodapeInstitucionalHtml(false)}
     <dialog class="at-sala" aria-label="Projeção fotográfica">
       <header><button type="button" data-som-atlas aria-pressed="false">Som</button>
         <span>Toque na foto para ocultar os controles</span><button data-fechar-atlas type="button" autofocus>Fechar ×</button></header>
@@ -148,7 +150,14 @@ export async function atlas(op) {
       </div>
       <i class="at-tempo"></i>
     </dialog>
-    <noscript><p>Para navegar pelo atlas, ative o JavaScript. <a href="/passeios/">Ver passeios com fotos</a></p></noscript>
+    <noscript><p>Para navegar pelo atlas, ative o JavaScript. <a href="${BASE}/passeios/">Ver passeios com fotos</a></p></noscript>
   </main>`;
-  await publicar('atlas','','Te Amo '+local,titulo,'Veja '+local+' em '+imagens.length+' fotografias. Escolha pelo mapa ou abra a apresentação com trilha sonora.',imagens.length+' fotos',fotos.get(f.id),{html,estilo});
+  const jsonLd = jsonLdColecao({
+    titulo,
+    descricao: desc,
+    url: `${SITE_URL}/atlas/`,
+    tipoPagina: 'ImageGallery',
+    itens: locais.map(l => ({ nome: l.nome, url: `${SITE_URL}/lugar/${l.id}/` })),
+  });
+  await publicar('atlas','','Te Amo '+local,titulo,desc,imagens.length+' fotos',fotos.get(f.id),{html,estilo,jsonLd});
 }

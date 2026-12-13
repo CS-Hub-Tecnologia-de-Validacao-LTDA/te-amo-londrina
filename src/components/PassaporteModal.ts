@@ -1,4 +1,6 @@
 import { IDS_LEITURA } from '../lib/passaporte';
+import { BASE } from '../lib/rotas';
+import { registrarUsoNcs } from '../lib/usoNcs';
 import { ATRATIVOS, ATRATIVOS_POR_ID, CATEGORIAS_POR_ID, REGIOES } from '../data/catalogo';
 import {
   type FormatoPostal,
@@ -50,7 +52,7 @@ export class PassaporteModal {
     const lidos = Object.entries(estado.leituras || {}).filter(([id]) => IDS_LEITURA.has(id));
     const leiturasHtml = `<section class="pass-leituras">
       <h4>Leituras · ${lidos.length} de ${IDS_LEITURA.size}</h4>
-      ${lidos.length ? lidos.map(([id, data]) => `<a href="/lugar/${escapeHtml(id)}/">
+      ${lidos.length ? lidos.map(([id, data]) => `<a href="${BASE}/lugar/${escapeHtml(id)}/">
         ${escapeHtml(ATRATIVOS_POR_ID.get(id)!.nomeCurto)} · ${escapeHtml(data.split('-').reverse().join('/'))}</a>`).join('')
         : '<p>Nas fichas de leitura, escolha “Marcar como lido”.</p>'}
     </section>`;
@@ -231,12 +233,14 @@ export class PassaporteModal {
 
     this.dialog.querySelector('#btn-baixar-postal')?.addEventListener('click', async () => {
       if (!canvas) return;
+      registrarUsoNcs('postal', this.formato);
       const msg = await compartilharOuBaixarPostal(canvas, 'baixar', this.formato);
       this.onToast(msg);
     });
 
     btnShare?.addEventListener('click', async () => {
       if (!canvas) return;
+      registrarUsoNcs('postal', this.formato);
       const msg = await compartilharOuBaixarPostal(canvas, 'compartilhar', this.formato);
       this.onToast(msg);
     });

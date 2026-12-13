@@ -9,6 +9,8 @@ import {
 } from '../data/catalogo';
 import { escapeHtml, safeHttpsUrl } from '../lib/html';
 import { uiIconSvg } from '../lib/icones';
+import { SITE_URL } from '../lib/rotas';
+import { registrarUsoNcs } from '../lib/usoNcs';
 
 export type AbaComtur = 'projeto' | 'agenda2030' | 'parceiros' | 'creditos' | 'colaborar';
 
@@ -136,7 +138,7 @@ export class PortfolioComturModal {
       body.innerHTML = `
         <section class="comtur-hero">
           <p class="comtur-lead">
-            Guia aberto e gratuito em <strong>teamolondrina.com.br</strong> para o celular de quem visita ou mora em Londrina — com <strong>Satélite Híbrido</strong>, ${FOTOS.length} fotos de licença aberta com autor e licença indicados, curadoria gastronômica e boêmia independente e a <em>Rota Negra e Indígena</em> — proposto como bem público digital à governança compartilhada com o <strong>COMTUR</strong>, a <strong>CODEL</strong>, a <strong>ABRASEL</strong>, o <strong>Londrina Convention &amp; Visitors Bureau (LCVB)</strong> e o trade local. Nenhuma instituição pública apoiou ou validou formalmente o projeto até o momento.
+            Produto da <strong>Simprax</strong> cedido gratuitamente à <strong>Nossa Comunidade Sustentável (NCS)</strong>, publicado em <strong>ncs.org.br/te-amo-londrina</strong> para o celular de quem visita ou mora em Londrina — com <strong>Satélite Híbrido</strong>, ${FOTOS.length} fotos de licença aberta com autor e licença indicados, curadoria gastronômica e boêmia independente e a <em>Rota Negra e Indígena</em> — proposto como bem público digital à governança compartilhada com o <strong>COMTUR</strong>, a <strong>CODEL</strong>, a <strong>ABRASEL</strong>, o <strong>Londrina Convention &amp; Visitors Bureau (LCVB)</strong> e o trade local. Nenhuma instituição pública apoiou ou validou formalmente o projeto até o momento.
           </p>
           <div class="comtur-strip-editorial" aria-label="Indicadores do guia">
             <div class="strip-metric"><strong>${ATRATIVOS.length}</strong><span>Lugares</span></div>
@@ -156,10 +158,10 @@ export class PortfolioComturModal {
               <a href="https://www.simprax.ai" target="_blank" rel="noopener noreferrer">simprax.ai ${uiIconSvg('external', 13)}</a>
             </article>
             <article class="parceiro-card">
-              <span class="parceiro-tag">OSC · Editais &amp; Impacto ESG</span>
+              <span class="parceiro-tag">OSC · Interesse Público &amp; Agenda 2030</span>
               <h4>Nossa Comunidade Sustentável (NCS)</h4>
-              <p>Organização da Sociedade Civil parceira na captação via editais (PROMIC, PNAB, SETU-PR/Sebrae), governança aberta e relatórios de impacto ODS.</p>
-              <a href="https://www.ncs.org.br" target="_blank" rel="noopener noreferrer">ncs.org.br ${uiIconSvg('external', 13)}</a>
+              <p>Organização da Sociedade Civil (CNPJ 57.498.583/0001-40) que recebe o guia gratuitamente, mantém a publicação em ncs.org.br e consolida o relato público de impacto ODS.</p>
+              <a href="https://ncs.org.br/" target="_blank" rel="noopener noreferrer">ncs.org.br ${uiIconSvg('external', 13)}</a>
             </article>
             <article class="parceiro-card">
               <span class="parceiro-tag">Curadoria Territorial &amp; Patrimônio</span>
@@ -186,7 +188,7 @@ export class PortfolioComturModal {
           </p>
           <ul class="ativos-lista">
             <li><strong>Atlas Terra Roxa + Satélite Híbrido (e Modo 2D automático):</strong> alternância em um toque entre mapa editorial e imagem aérea com nomes de ruas sempre legíveis por cima, operando inclusive em celulares e navegadores sem WebGL.</li>
-            <li><strong>Display QR Code imediato para hotéis e eventos:</strong> qualquer recepção, café ou congresso gera aqui mesmo seu cartaz imprimível (“O que fazer perto daqui”), apontando direto para <code>teamolondrina.com.br</code>.</li>
+            <li><strong>Display QR Code imediato para hotéis e eventos:</strong> qualquer recepção, café ou congresso gera aqui mesmo seu cartaz imprimível (“O que fazer perto daqui”), apontando direto para <code>ncs.org.br/te-amo-londrina</code>.</li>
             <li><strong>Observatório Digital de Demanda Turística (LGPD):</strong> relatórios trimestrais agregados e sem rastreamento pessoal para COMTUR, CODEL e LCVB — mostrando quais atrativos e roteiros mais recebem cliques em “Como chegar”, horários de pico e sazonalidade em congressos e ExpoLondrina.</li>
             <li><strong>Inclusão gratuita e atualização contínua:</strong> canal editorial aberto para bares, cafés, guias CADASTUR, museus e entidades atualizarem horários, fotos próprias autorizadas e programação em minutos.</li>
             <li><strong>Cobertura fotográfica com crédito completo:</strong> ${FOTOS.length} fotos de licença aberta com autoria, título, origem e licença indicados (zero scraping com copyright) + Placa Editorial com acesso direto a fotos no Google Maps e parceria aberta com o <em>Blog Londrina</em> (mediante termo formal do N.COM/PML).</li>
@@ -287,8 +289,8 @@ export class PortfolioComturModal {
             <a class="btn-primario" href="${escapeHtml(urlWhatsAppEquipe(msgMidiaKit))}" target="_blank" rel="noopener noreferrer">
               ${uiIconSvg('share', 15)} Falar no WhatsApp (43) 99671-9999
             </a>
-            <a class="btn-secundario" href="mailto:contato@simprax.ai?subject=${encodeURIComponent('Parceria Te Amo Londrina — Mídia Kit / Ponto Anfitrião')}">
-              Enviar e-mail direto
+            <a class="btn-secundario" href="mailto:contato@ncs.org.br?subject=${encodeURIComponent('Parceria Te Amo Londrina — Mídia Kit / Ponto Anfitrião')}">
+              Enviar e-mail para a NCS
             </a>
           </div>
         </div>
@@ -391,8 +393,8 @@ export class PortfolioComturModal {
             </table>
           </div>
           <p class="creditos-codigo-nota">
-            Projeto de código-fonte aberto (Simprax · licença MIT) com dados e licenças abertos para consulta no
-            <a href="https://github.com/CS-Hub-Tecnologia-de-Validacao-LTDA/mapa-turistico-londrina" target="_blank" rel="noopener noreferrer">repositório aberto ${uiIconSvg('external', 12)}</a>.
+            Projeto de código-fonte aberto (Simprax · licença MIT, cedido gratuitamente à NCS) com dados e licenças abertos para consulta no
+            <a href="https://github.com/CS-Hub-Tecnologia-de-Validacao-LTDA/te-amo-londrina" target="_blank" rel="noopener noreferrer">repositório aberto ${uiIconSvg('external', 12)}</a>.
           </p>
         </section>
       `;
@@ -457,12 +459,7 @@ export class PortfolioComturModal {
     const btnBaixar = body.querySelector<HTMLButtonElement>('#btn-baixar-display-qr');
     if (!canvas) return;
 
-    const urlBase =
-      window.location.hostname === '127.0.0.1' ||
-      window.location.hostname === 'localhost' ||
-      window.location.hostname.endsWith('.pages.dev')
-        ? 'https://teamolondrina.com.br/'
-        : `${window.location.origin}/`;
+    const urlBase = `${SITE_URL}/`;
 
     let timer: number | undefined;
     const desenhar = async () => {
@@ -490,6 +487,7 @@ export class PortfolioComturModal {
     btnBaixar?.addEventListener('click', async () => {
       const { baixarDisplayQrPng } = await import('../lib/displayQr');
       const ok = await baixarDisplayQrPng(canvas, this.nomeHostQr);
+      if (ok) registrarUsoNcs('display_qr');
       this.onToast(ok ? 'Display QR imprimível salvo em PNG!' : 'Não foi possível gerar o PNG do Display QR.');
     });
   }
@@ -522,7 +520,7 @@ export class PortfolioComturModal {
     btnEmail?.addEventListener('click', () => {
       if (form && !form.reportValidity()) return;
       const { assunto, texto } = montarTexto();
-      window.location.href = `mailto:contato@simprax.ai?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(texto)}`;
+      window.location.href = `mailto:contato@ncs.org.br?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(texto)}`;
       if (statusEl) statusEl.textContent = 'Abrimos seu aplicativo de e-mail com a sugestão preenchida.';
     });
 

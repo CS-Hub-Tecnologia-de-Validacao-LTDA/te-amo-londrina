@@ -1,4 +1,4 @@
-@font-face{font-family:Caveat;src:url('/fontes/caveat.woff') format('woff');font-weight:600;font-display:swap}
+@font-face{font-family:Caveat;src:url('/te-amo-londrina/fontes/caveat.woff') format('woff');font-weight:600;font-display:swap}
 :root{--capa:#0c3c33;--sombra:#04251f;--sol:#ffcc80;--linho:#fff2d9;--acento:#97381e;--tipo:'Fraunces',Georgia,serif;--legenda:'IBM Plex Mono',monospace;--mao:Caveat,cursive;
   --grana:url("data:image/svg+xml,%3Csvg viewBox='0 0 151 151' width='151' height='151' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' opacity='.18' filter='url(%23t)' d='M0 0h151v151H0z'/%3E%3C/svg%3E");}
 [data-atlas=londrina]{--capa:#7a2b1b;--sombra:#44180f;--sol:#ffd282;--acento:#115346}
@@ -100,7 +100,7 @@ body:has(#edicao),body:has(.erro-carregar){margin:0;background:var(--linho) var(
 #edicao .convite,#edicao .indice h2{text-wrap:balance}
 
 .preparar-guia{position:fixed;inset:0;color:var(--linho);background:var(--capa) var(--grana);display:grid;place-content:center;justify-items:center;text-align:center;padding:2rem;font:600 clamp(1.75rem,4vw,3.4rem)/1.1 var(--mao)}
-.preparar-guia:before{content:'';display:block;width:88px;height:88px;margin-bottom:1rem;transform:rotate(-10deg);border-radius:50%;background:var(--linho) url('/carimbo.svg') center/contain}
+.preparar-guia:before{content:'';display:block;width:88px;height:88px;margin-bottom:1rem;transform:rotate(-10deg);border-radius:50%;background:var(--linho) url('/te-amo-londrina/carimbo.svg') center/contain}
 #edicao .vitrine figcaption{max-width:90%}
 @media(max-width:360px){#edicao .folio span{gap:4px}#edicao .folio svg{width:18px;height:18px}}
 
@@ -118,6 +118,12 @@ body:has(#edicao),body:has(.erro-carregar){margin:0;background:var(--linho) var(
 #edicao .retomada{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:0 0 1rem;padding:.45rem 1rem;border-left:4px solid var(--sol);background:#100a0738}
 #edicao .retomada a{display:grid;gap:3px;align-content:center;min-height:50px}
 .retomada span{color:var(--sol);font:700 1.08rem var(--tipo)}
+.folio-links{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.indice-temas{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;margin:1.5rem 0 1rem;padding:1.2rem 0;border-block:1px dashed #8a653e70;font:500 .88rem/1.4 var(--legenda)}
+.indice-temas a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline}
+.rodape-ncs{max-width:62ch;line-height:1.55}
+.rodape-ncs-links{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;margin-top:.55rem}
+.rodape-ncs-links a{display:inline-flex;align-items:center;min-height:40px}
 .retomada small{font:500 .84rem/1.35 system-ui;overflow-wrap:anywhere}
 #edicao .retomada button{font-size:.82rem;text-decoration:underline;min-height:44px}
 #edicao .trilhos a{min-height:44px}

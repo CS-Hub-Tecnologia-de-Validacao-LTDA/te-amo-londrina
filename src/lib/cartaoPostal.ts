@@ -589,7 +589,7 @@ export async function renderizarCartaoPostal(
   // Rodapé institucional + ATRIBUIÇÃO JURÍDICA CC OBRIGATÓRIA NO PNG
   ctx.fillStyle = '#6B594C';
   ctx.font = '500 10.5px "IBM Plex Mono", monospace';
-  ctx.fillText('visite-londrina · mapa turístico aberto de Londrina, PR', rx, 702, rw);
+  ctx.fillText('ncs.org.br/te-amo-londrina · Simprax cedido gratuitamente à NCS', rx, 702, rw);
 
   ctx.fillStyle = '#5D4C40';
   ctx.font = '500 9.5px "IBM Plex Mono", monospace';
@@ -631,7 +631,7 @@ function desenharVersaoStories(
   // Cabeçalho editorial
   ctx.fillStyle = '#983622';
   ctx.font = '600 18px "IBM Plex Mono", monospace';
-  ctx.fillText('VISITE LONDRINA · PARANÁ', 68, 126);
+  ctx.fillText('TE AMO LONDRINA · NCS · PARANÁ', 68, 126);
 
   ctx.fillStyle = '#241914';
   ctx.font = '700 66px "Fraunces", Georgia, serif';
@@ -727,7 +727,7 @@ function desenharVersaoStories(
   // Créditos CC obrigatórios no rodapé
   ctx.fillStyle = '#6B594C';
   ctx.font = '500 16px "IBM Plex Mono", monospace';
-  ctx.fillText('visite-londrina · 23°18\'S 51°09\'W', mx + 8, 1790, mw);
+  ctx.fillText('ncs.org.br/te-amo-londrina · Simprax & NCS · 23°18\'S 51°09\'W', mx + 8, 1790, mw);
 
   ctx.fillStyle = '#5D4C40';
   ctx.font = '500 13.5px "IBM Plex Mono", monospace';

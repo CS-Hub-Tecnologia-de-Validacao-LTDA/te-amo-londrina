@@ -1,6 +1,8 @@
 import { lembrar } from '../lib/viagem';
 import { lerEndereco, linkDoGuia } from '../lib/destino';
 import { memoriaDaFicha } from '../lib/memoria';
+import { BASE, IRMA_URL, SITE_URL } from '../lib/rotas';
+import { registrarUsoNcs } from '../lib/usoNcs';
 import etapas from '../data/travessia.json';
 import { ATRATIVOS_POR_ID, FOTOS_POR_ID } from '../data/catalogo';
 import { escapeHtml as h, safeHttpsUrl } from '../lib/html';
@@ -49,7 +51,7 @@ export function montarTravessia(dialog: HTMLDialogElement, acoes: Acoes) {
       <button class="via-fundo" type="button" data-cena aria-label="Ampliar a fotografia"></button>
       <img class="via-carimbo" src="./carimbo.svg" alt="" />
       <header class="via-topo">
-        <div class="via-marca">${marcaLondrinaSvg(43)}<div><a href="/" class="via-capa" aria-label="Voltar à capa de Te Amo Londrina">Te Amo Londrina</a><small><a href="https://teamoparana.com.br/?viagem=londrina">Conheça o Paraná ${icon('arrowRight',12)}</a></small></div></div>
+        <div class="via-marca">${marcaLondrinaSvg(43)}<div><a href="${BASE}/" class="via-capa" aria-label="Voltar à capa de Te Amo Londrina">Te Amo Londrina</a><small><a href="${IRMA_URL}/?viagem=londrina">Conheça o Paraná ${icon('arrowRight',12)}</a></small></div></div>
         <div class="via-acoes">
 
           <button class="via-dupla" data-dupla>${icon('layers',18)} Dois olhares</button>
@@ -73,7 +75,7 @@ export function montarTravessia(dialog: HTMLDialogElement, acoes: Acoes) {
         </div>
         <div class="via-noticia" role="status"></div>
       </div>
-      <div class="via-mini"><a class="via-atlas" href="/atlas/" aria-label="Abrir esta fotografia no atlas">Atlas</a>
+      <div class="via-mini"><a class="via-atlas" href="${BASE}/atlas/" aria-label="Abrir esta fotografia no atlas">Atlas</a>
         <svg role="img" aria-label="Percurso de leitura em Londrina, IPPUL" viewBox="0 0 291 216">
           <polygon fill="#0d2728" fill-opacity=".58" stroke="#fff7df" stroke-width="1.25"/>
           <polyline points="${pontos.join(' ')}" fill="none" stroke="#fff7df" stroke-dasharray="3.5 4" stroke-width="1.5"/>
@@ -135,7 +137,7 @@ export function montarTravessia(dialog: HTMLDialogElement, acoes: Acoes) {
       </div>
       <p>${h(outra ? e.reverso! : e.texto)}</p>
     </div>`;
-    el<HTMLAnchorElement>('.via-atlas').href='/atlas/#'+f.id;
+    el<HTMLAnchorElement>('.via-atlas').href=BASE + '/atlas/#'+f.id;
     el('.via-fundo').setAttribute('aria-label','Ampliar foto. ' + f.legenda);
     el('.via-legenda').innerHTML = `<button data-inteira>${icon('camera',15)} ${h(f.autor)} · ${h(f.dataTexto)}</button>
         <button data-enviar aria-label="Compartilhar esta parada" title="Compartilhar esta parada">${icon('share',17)}</button>
@@ -186,7 +188,7 @@ export function montarTravessia(dialog: HTMLDialogElement, acoes: Acoes) {
     if ('mapa' in d) dialog.close();
     if ('lugar' in d) { dialog.close(); acoes.lugar(ficha(atual().id)); }
     if ('galeria' in d || 'inteira' in d || 'cena' in d) { pararSom(); acoes.galeria('galeria' in d ? null : atual()); }
-    if ('aula' in d) { window.location.assign('https://teamoparana.com.br/?aula=' + encodeURIComponent(e.aula)); }
+    if ('aula' in d) { window.location.assign(IRMA_URL + '/?aula=' + encodeURIComponent(e.aula)); }
     if ('som' in d) {
       if (b.getAttribute('aria-pressed') === 'true') pararSom();
       else {
@@ -196,7 +198,7 @@ export function montarTravessia(dialog: HTMLDialogElement, acoes: Acoes) {
       }
     }
     if ('enviar' in d) {
-      const link = new URL('/viagem/' + e.slug + (outra ? '/verso/' : '/'), location.origin);
+      const link = new URL(SITE_URL + '/viagem/' + e.slug + (outra ? '/verso/' : '/'));
       try {
         if (navigator.share) await navigator.share({title: e.assunto, url: link.href});
         else {
@@ -212,6 +214,7 @@ export function montarTravessia(dialog: HTMLDialogElement, acoes: Acoes) {
       const versao = consulta;
       b.disabled = true;
       try {
+        registrarUsoNcs('postal', 'travessia:' + e.slug);
         const { baixar } = await import('../lib/postalTravessia');
         await baixar(f, e.slug, numero(idx), outra);
         if (versao === consulta) el('.via-noticia').textContent = 'Postal pronto para guardar ou compartilhar.';

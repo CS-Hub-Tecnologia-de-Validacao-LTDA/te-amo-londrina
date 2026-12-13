@@ -1,5 +1,15 @@
 [
   {
+    "codigo": "ODS4",
+    "numero": 4,
+    "titulo": "Educação de Qualidade e Estudo da Cidade",
+    "metaTurismo": "Meta 4.7 — Educação para o desenvolvimento sustentável, patrimônio cultural e cidadania territorial",
+    "cor": "#A61829",
+    "corTextoClaro": "#8F1423",
+    "corTextoNoFundo": "#FFFFFF",
+    "descricaoCurta": "Apoia o estudo da cidade nas escolas públicas de Londrina com fichas históricas, Rota Negra e Indígena, ponte com o Londrina 2D e materiais da SME."
+  },
+  {
     "codigo": "ODS8",
     "numero": 8,
     "titulo": "Economia Local e Trabalho Decente",
@@ -48,5 +58,15 @@
     "corTextoClaro": "#246115",
     "corTextoNoFundo": "#FFFFFF",
     "descricaoCurta": "Divulga com responsabilidade a Mata dos Godoy, o Parque Arthur Thomas, o Jardim Botânico e as bacias do Cambé e do Apucaraninha."
+  },
+  {
+    "codigo": "ODS17",
+    "numero": 17,
+    "titulo": "Parcerias e Bens Públicos Digitais",
+    "metaTurismo": "Meta 17.17 — Parcerias entre sociedade civil, tecnologia, escolas e conselhos locais",
+    "cor": "#19486A",
+    "corTextoClaro": "#153D5A",
+    "corTextoNoFundo": "#FFFFFF",
+    "descricaoCurta": "União entre tecnologia aberta (Simprax), organização da sociedade civil (NCS), pesquisa educacional e rede de anfitriões sem cobrança de acesso."
   }
 ]
