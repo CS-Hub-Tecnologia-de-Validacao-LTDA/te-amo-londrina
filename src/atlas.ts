@@ -1,5 +1,6 @@
 import { escapeHtml as h, safeHttpsUrl } from './lib/html';
 import { memoriaDaFicha } from './lib/memoria';
+import { BASE } from './lib/rotas';
 import { Trilha } from './lib/trilha';
 
 type Foto = {
@@ -94,10 +95,10 @@ export function abrirAtlas(raiz: HTMLElement) {
       else tag.removeAttribute('href');
       return tag;
     };
-    link('[data-ficha]','/lugar/'+a.id+'/').textContent=a.xy?'Conhecer o lugar':'Leitura do acervo';
-    link('[data-detalhe]','/foto/'+f.id+'/');
+    link('[data-ficha]', BASE + '/lugar/'+a.id+'/').textContent=a.xy?'Conhecer o lugar':'Leitura do acervo';
+    link('[data-detalhe]', BASE + '/foto/'+f.id+'/');
     link('[data-cronica]',memoriaDaFicha(a.id));
-    link('[data-passeio]',a.passeio && '/passeios/'+a.passeio+'/');
+    link('[data-passeio]',a.passeio && BASE + '/passeios/'+a.passeio+'/');
     retorno.textContent='';
     conversa.replaceChildren();
     const par=pares.get(f.id);
@@ -146,7 +147,7 @@ export function abrirAtlas(raiz: HTMLElement) {
     programar();
     const img=new Image();
     img.alt=f.legenda;
-    img.src='/'+f.arquivo;
+    img.src = BASE + '/' + f.arquivo;
     const fragmento=lista===estudo?'estudo/':emGrupo>=0?'grupo-'+emGrupo+'/':lista!==todas?'lugar-'+a.id+'/':'';
     history.replaceState(history.state,'',location.pathname+location.search+'#'+fragmento+f.id);
     visor.setAttribute('aria-busy','true');

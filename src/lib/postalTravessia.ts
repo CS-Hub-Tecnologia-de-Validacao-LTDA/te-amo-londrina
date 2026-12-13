@@ -6,7 +6,7 @@ const londrina = document.documentElement.dataset.atlas === 'londrina';
 const tinta = londrina ? '#822f1d' : '#123f36';
 const rubrica = londrina ? '#185c48' : '#a43e20';
 const papel = londrina ? '#fff3df' : '#faf4e5';
-const host = londrina ? 'teamolondrina.com.br' : 'teamoparana.com.br';
+const siteUrl = londrina ? 'https://ncs.org.br/te-amo-londrina/' : 'https://ncs.org.br/te-amo-parana/';
 
 function ondulacoesDoCarimbo(c: CanvasRenderingContext2D) {
   c.save();
@@ -90,8 +90,8 @@ export async function baixar(f:FotoRegistro,slug:string,ordem:string,verso:boole
   c.font='23px monospace';
   c.fillText('Paraná, Brasil   /   '+(f.id==='sms-pery-historico'?'Década de 1920':f.dataTexto),60,1150,711);
 
-  // O cartão impresso sempre volta ao domínio público, inclusive se foi gerado numa prévia.
-  const link=new URL('https://'+host);
+  // O cartão impresso sempre volta ao domínio público da NCS, inclusive se foi gerado numa prévia.
+  const link=new URL(siteUrl);
   link.searchParams.set('viagem',slug);
   if(verso) link.searchParams.set('verso','1');
   const codigo=encode(link.href,{border:4,ecc:'M'}).data;
@@ -105,7 +105,7 @@ export async function baixar(f:FotoRegistro,slug:string,ordem:string,verso:boole
   c.restore();
   c.font='22px Arial,sans-serif';
   c.fillText(f.autor+'  ·  '+f.acervo+'  ·  '+f.licenca+'  ·  Imagem redimensionada',60,1233,950);
-  c.fillText(f.licencaUrl+'   /   Fonte e ficha no QR',60,1276,950);
+  c.fillText(f.licencaUrl+'   /   ncs.org.br · Simprax cedido à NCS',60,1276,950);
   const arquivo=await new Promise<Blob>((resolver,rejeitar)=>
     canvas.toBlob(blob=>blob?resolver(blob):rejeitar(new Error('PNG indisponível')),'image/png'));
   const a=document.createElement('a');

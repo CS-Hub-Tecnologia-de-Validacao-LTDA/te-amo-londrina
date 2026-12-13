@@ -83,7 +83,7 @@
         "chamada": "Um nome",
         "linha": "Uma escola",
         "texto": "Na Vila Nova, um álbum do Dr. Oscar Nascimento guarda uma cena de prova na escola da AROL. O que uma fotografia da comunidade negra conta que uma lista de nomes não consegue contar?",
-        "destino": "/memoria/arol/",
+        "destino": "/te-amo-londrina/memoria/arol/",
         "acao": "Conhecer a escola da AROL"
       },
       {
@@ -99,7 +99,7 @@
         "chamada": "Em branco",
         "linha": "E agora?",
         "texto": "Imagine uma linha vazia entre dois nomes. Que pistas você procuraria para preenchê-la? Comece por uma pergunta que poderia fazer a alguém do seu bairro.",
-        "destino": "https://teamoparana.com.br/quarto-ano/memorias/",
+        "destino": "https://ncs.org.br/te-amo-parana/quarto-ano/memorias/",
         "acao": "Escrever uma placa com a turma"
       }
     ]

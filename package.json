@@ -1,7 +1,7 @@
 {
-  "name": "mapa-turistico-londrina",
-  "version": "1.0.0",
-  "description": "Visite Londrina — Guia e Mapa Turístico Interativo de Londrina (Parceria Simprax, NCS e Prof.ª Eliane Aparecida Candoti para o COMTUR).",
+  "name": "te-amo-londrina",
+  "version": "2.0.0",
+  "description": "Te Amo Londrina — Guia Cultural e Turístico Interativo de Londrina. Produto Simprax cedido gratuitamente à Nossa Comunidade Sustentável (NCS).",
   "private": true,
   "type": "module",
   "engines": {
@@ -13,7 +13,9 @@
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "typecheck": "tsc --noEmit",
     "importar:base": "node tools/importar-londrina2d.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/atlas.test.mjs tests/bussola.test.mjs tests/capa.test.mjs tests/integracao.test.mjs tests/integridade.test.mjs tests/lugares.test.mjs tests/memorial.test.mjs tests/passeios.test.mjs tests/unidades.test.mjs",
+    "test:seo": "node --test tests/seo.test.mjs",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {
     "maplibre-gl": "^5.4.0",

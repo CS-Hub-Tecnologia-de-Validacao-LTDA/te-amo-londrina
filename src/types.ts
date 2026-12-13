@@ -20,7 +20,7 @@ export type RegiaoId =
   | 'zona-leste'
   | 'distritos-rurais';
 
-export type OdsCodigo = 'ODS8' | 'ODS10' | 'ODS11' | 'ODS12' | 'ODS15';
+export type OdsCodigo = 'ODS4' | 'ODS8' | 'ODS10' | 'ODS11' | 'ODS12' | 'ODS15' | 'ODS17';
 
 export type MomentoTag =
   | 'gratuito'

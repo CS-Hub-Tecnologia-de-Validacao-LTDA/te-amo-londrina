@@ -1,3 +1,5 @@
+import { SITE_URL } from './rotas.ts';
+
 const paginas: Record<string, string> = {
   'museu-historico': 'estacao',
   'museu-de-arte': 'rodoviaria',
@@ -8,5 +10,5 @@ const paginas: Record<string, string> = {
 };
 export function memoriaDaFicha(id: string) {
   const slug = paginas[id.replace(/^lnd-/, '')];
-  return slug ? 'https://teamolondrina.com.br/memoria/' + slug + '/' : '';
+  return slug ? SITE_URL + '/memoria/' + slug + '/' : '';
 }

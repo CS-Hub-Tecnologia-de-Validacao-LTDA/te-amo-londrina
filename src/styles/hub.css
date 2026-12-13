@@ -1,0 +1,39 @@
+/* Hubs editoriais, páginas institucionais (Sobre, Escola, Agenda 2030, Distritos, Regiões, Categorias), Viagem e Dois Olhares. */
+.hub-ncs{padding:0 max(var(--mx), (100vw - 1140px)/2) 3rem;color:var(--sombra)}
+.hub-ncs .hub-topo{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;padding:16px 0;border-bottom:1px solid #67441744;font:500 .84rem/1.3 var(--legenda)}
+.hub-ncs .hub-topo a{display:inline-flex;align-items:center;min-height:44px}
+.hub-ncs .hub-topo-links{display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
+.hub-ncs .hub-cabeca{padding:clamp(2.4rem,5vw,4.5rem) 0 2rem;border-bottom:3px double #8a653e80;margin-bottom:2.4rem}
+.hub-ncs .hub-selo{font:500 .8rem/1.3 var(--legenda);letter-spacing:.08em;text-transform:uppercase;color:var(--acento);margin-bottom:.7rem;display:block}
+.hub-ncs h1{font:700 clamp(2.2rem,5vw,4.2rem)/1.02 var(--tipo);letter-spacing:-.045em;color:var(--capa);margin:0 0 .8rem;text-wrap:balance}
+.hub-ncs .hub-lead{font:400 clamp(1.12rem,1.6vw,1.42rem)/1.5 Georgia,serif;max-width:62ch;color:var(--sombra)}
+.hub-ncs .hub-acoes{display:flex;flex-wrap:wrap;gap:.9rem;margin-top:1.5rem}
+.hub-ncs .hub-btn{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:.65rem 1.25rem;background:var(--capa);color:var(--linho);font:600 .95rem/1.2 system-ui,sans-serif;border-radius:3px}
+.hub-ncs .hub-btn-sec{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:.65rem 1.15rem;border:1px solid var(--capa);color:var(--capa);font:600 .95rem/1.2 system-ui,sans-serif;border-radius:3px}
+.hub-ncs h2{font:700 clamp(1.55rem,2.6vw,2.3rem)/1.12 var(--tipo);letter-spacing:-.035em;color:var(--capa);margin:2.4rem 0 1rem}
+.hub-ncs h3{font:700 1.25rem/1.2 var(--tipo);color:var(--capa);margin:0 0 .45rem}
+.hub-ncs p{font:400 1.06rem/1.6 Georgia,serif;margin:0 0 1rem;max-width:68ch}
+.hub-ncs .hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:1.5rem;margin:1.5rem 0 2.5rem}
+.hub-ncs .hub-card{background:#fffaf0;border:1px solid #8a653e44;border-top:4px solid var(--card-cor,var(--capa));padding:1.25rem;display:flex;flex-direction:column;gap:.55rem}
+.hub-ncs .hub-card img{width:100%;aspect-ratio:1.5;object-fit:cover;display:block;margin-bottom:.5rem;background:#e6dac6}
+.hub-ncs .hub-card small{font:500 .76rem/1.4 var(--legenda);color:var(--acento)}
+.hub-ncs .hub-card p{font-size:.98rem;line-height:1.48;margin:0}
+.hub-ncs .hub-card a.hub-card-link{margin-top:auto;padding-top:.5rem;font:600 .92rem/1.2 system-ui,sans-serif;color:var(--capa);text-decoration:underline;min-height:44px;display:inline-flex;align-items:center}
+.hub-ncs .hub-ods-badge{display:inline-block;padding:.25rem .65rem;border-radius:3px;font:600 .78rem/1.2 var(--legenda);color:#fff;width:fit-content}
+.hub-ncs .hub-lista{display:grid;gap:.8rem;margin:1.4rem 0 2rem;padding:0;list-style:none}
+.hub-ncs .hub-lista li{border-top:1px dashed #8a653e66;padding:.9rem 0;display:grid;gap:.3rem}
+.hub-ncs .hub-lista a{font:700 1.15rem/1.25 var(--tipo);color:var(--capa);text-decoration:underline}
+.hub-ncs .hub-foto-grande{margin:1.8rem 0;background:#fffaf0;padding:12px;border:1px solid #8a653e44}
+.hub-ncs .hub-foto-grande img{width:100%;height:auto;max-height:66svh;object-fit:contain;display:block;background:#241914}
+.hub-ncs .hub-foto-grande figcaption{padding:.8rem .2rem .2rem;font:500 .82rem/1.5 system-ui,sans-serif}
+.hub-ncs .hub-diptico{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin:1.8rem 0}
+.hub-ncs .hub-diptico figure{margin:0;background:#fffaf0;padding:10px;border:1px solid #8a653e44}
+.hub-ncs .hub-diptico img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.hub-ncs .hub-diptico figcaption{padding:.75rem .25rem .25rem;font:500 .84rem/1.45 system-ui,sans-serif}
+.hub-ncs .hub-nav-seq{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;padding:1.5rem 0;border-top:1px solid #67441744;margin-top:2rem;font:600 .95rem/1.3 var(--tipo)}
+.hub-ncs .hub-nav-seq a{min-height:44px;display:inline-flex;align-items:center;text-decoration:underline}
+.hub-ncs .hub-rodape{margin-top:2.5rem;padding-top:1.5rem;border-top:2px solid var(--capa);font:500 .86rem/1.6 system-ui,sans-serif;display:grid;gap:.75rem}
+.hub-ncs .hub-rodape a{text-decoration:underline}
+.hub-ncs .hub-rodape-links{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem}
+.hub-ncs .hub-rodape-links a{min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:760px){.hub-ncs .hub-diptico{grid-template-columns:1fr}}

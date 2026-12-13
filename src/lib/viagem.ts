@@ -1,6 +1,7 @@
 import pares from '../data/atlas-irmaos.json' with { type: 'json' };
 import percursos from '../data/percursos-irmaos.json' with { type: 'json' };
 import { safeStorageGet, safeStorageSet } from './html.ts';
+import { BASE, IRMA_URL, SITE_URL } from './rotas.ts';
 
 const chave = 'te-amo:continuar:v1';
 const slug = /^[a-z0-9][a-z0-9_-]{0,89}$/;
@@ -10,7 +11,7 @@ type Marcador = { tipo: 'lugar'|'viagem'|'bussola'; id: string; nome: string;
 export function destino(m: Marcador) {
   if (!m || !['lugar','viagem','bussola'].includes(m.tipo) || typeof m.nome !== 'string'
       || typeof m.id !== 'string' || !slug.test(m.id)) return '';
-  const base = '/' + m.tipo + '/' + m.id + '/';
+  const base = BASE + '/' + m.tipo + '/' + m.id + '/';
   if (m.tipo === 'viagem' && m.verso) return base + 'verso/';
   if (m.tipo === 'lugar' && m.passeio && slug.test(m.passeio)) return base + '?passeio=' + m.passeio;
   if (m.tipo === 'bussola' && m.tema && m.ver && slug.test(m.tema) && slug.test(m.ver))
@@ -57,17 +58,17 @@ export function montarRetomada(bloco: HTMLElement) {
 }
 
 // A passagem transmite apenas identificadores públicos do par e do percurso.
-// Nunca aceita URL de retorno nem usa o histórico pessoal do outro domínio.
+// Nunca aceita URL de retorno nem usa o histórico pessoal do outro guia.
 const rotas = new Map<string, string[]>(Object.entries(percursos));
 const gemeos = new Map(Object.entries(pares).flatMap(([pr,ld]) => [[pr,ld],[ld,pr]] as [string,string][]));
 export function ponte(id: string, passeio: string | null, params: URLSearchParams, mapa: boolean) {
   const outro = gemeos.get(id);
   if (!outro) return;
-  const base = 'https://teamo' + (id.startsWith('lnd-') ? 'londrina' : 'parana') + '.com.br';
+  const destinoBase = id.startsWith('lnd-') ? SITE_URL : IRMA_URL;
   const volta = params.get('dePasseio') || '';
   const retorna = rotas.get(outro)?.includes(volta) || params.get('deMapa') === '1';
   const noMapa = retorna ? params.get('deMapa') === '1' : mapa;
-  const url = new URL(noMapa ? '/?lugar=' + outro : '/lugar/' + outro + '/', base);
+  const url = new URL(noMapa ? destinoBase + '/?lugar=' + outro : destinoBase + '/lugar/' + outro + '/');
   if (retorna) {
     if (noMapa) url.searchParams.set('retomarMapa','1');
     if (rotas.get(outro)?.includes(volta)) url.searchParams.set(noMapa ? 'roteiro' : 'passeio', volta);
@@ -80,25 +81,25 @@ export function ponte(id: string, passeio: string | null, params: URLSearchParam
 
 export function ligarFicha(raiz: HTMLElement, id: string, passeio: string | null, mapa: boolean) {
   const params = new URLSearchParams(location.search);
-  const destino = ponte(id, passeio, params, mapa);
-  if (destino) for (const irma of raiz.querySelectorAll<HTMLAnchorElement>('.rede-irma, [data-irma]')) {
-    irma.href = destino.href;
-    if (destino.volta) {
-      irma.textContent = destino.passeio ? '← Voltar ao meu passeio' : '← Voltar ao mapa de origem';
+  const destinoPonte = ponte(id, passeio, params, mapa);
+  if (destinoPonte) for (const irma of raiz.querySelectorAll<HTMLAnchorElement>('.rede-irma, [data-irma]')) {
+    irma.href = destinoPonte.href;
+    if (destinoPonte.volta) {
+      irma.textContent = destinoPonte.passeio ? '← Voltar ao meu passeio' : '← Voltar ao mapa de origem';
       irma.classList.add('volta-guia');
       if (!mapa) {
         const topo = raiz.querySelector<HTMLAnchorElement>('.rt-topo a')!;
-        topo.href = destino.href;
-        topo.textContent = destino.passeio ? '← Meu passeio' : '← Mapa de origem';
+        topo.href = destinoPonte.href;
+        topo.textContent = destinoPonte.passeio ? '← Meu passeio' : '← Mapa de origem';
       }
     }
   }
-  for (const link of raiz.querySelectorAll<HTMLAnchorElement>(mapa ? '.ler-historia' : 'a[href^="/?lugar="]')) {
+  for (const link of raiz.querySelectorAll<HTMLAnchorElement>(mapa ? '.ler-historia' : `a[href^="${BASE}/?lugar="]`)) {
     const url = new URL(link.href);
     if (passeio) url.searchParams.set(mapa ? 'passeio' : 'roteiro', passeio);
     if (mapa) url.searchParams.set('doMapa', '1');
     else if (params.get('doMapa') === '1') url.searchParams.set('daHistoria', '1');
-    if (destino?.volta) {
+    if (destinoPonte?.volta) {
       for (const k of ['dePasseio','deMapa']) {
         const valor = params.get(k);
         const outro = gemeos.get(id);
@@ -117,8 +118,8 @@ export function relevancia(nomes: string[], texto: string, termo: string) {
   const palavras = termo.split(' ');
   if (!palavras.every(p => texto.includes(p))) return -1;
   if (nomes.includes(termo)) return 0;
-  const chave = [...palavras].sort().join(' ');
-  if (nomes.some(n => n.split(' ').sort().join(' ') === chave)) return 0.5;
+  const chaveOrdenada = [...palavras].sort().join(' ');
+  if (nomes.some(n => n.split(' ').sort().join(' ') === chaveOrdenada)) return 0.5;
   if (nomes.some(nome => nome.startsWith(termo))) return 1;
   if (nomes.some(nome => palavras.every(p => nome.includes(p)))) return 2;
   return 3;

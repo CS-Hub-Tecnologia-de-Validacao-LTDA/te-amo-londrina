@@ -1,4 +1,6 @@
 import { memoriaDaFicha } from '../lib/memoria';
+import { BASE, IRMA_URL, SITE_URL } from '../lib/rotas';
+import { registrarUsoNcs } from '../lib/usoNcs';
 import pares from '../data/atlas-irmaos.json';
 const atalhos = new Map(Object.entries(pares).map(([pr, ld]) => [ld, pr]));
 import {
@@ -145,7 +147,7 @@ export class FichaAtrativo {
 
     const urlMapsFotos = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${a.nome}, ${a.endereco}, Londrina - PR`)}`;
     const urlEnviarFotoWa = urlWhatsAppEquipe(
-      `Olá! Quero enviar uma foto própria autorizada de "${a.nome}" para publicação gratuita com crédito no guia Te Amo Londrina (teamolondrina.com.br).`,
+      `Olá! Quero enviar uma foto própria autorizada de "${a.nome}" para publicação gratuita com crédito no guia Te Amo Londrina (ncs.org.br/te-amo-londrina).`,
     );
 
     const montarVinhetaEditorialHtml = () => `
@@ -232,14 +234,14 @@ export class FichaAtrativo {
       .filter(Boolean)
       .join(', ');
 
-    const urlCompartilhar = `${window.location.origin}/lugar/${encodeURIComponent(a.id)}/`;
+    const urlCompartilhar = `${SITE_URL}/lugar/${encodeURIComponent(a.id)}/`;
     const textoShare = `Olha esse lugar em Londrina: ${a.nome} — ${a.resumo} ${urlCompartilhar}`;
 
     const linkOficialSeguro = safeHttpsUrl(a.linkOficial);
     const linkL2dSeguro = safeHttpsUrl(a.linkLondrina2D);
     const equivalente = atalhos.get(a.id);
-    const urlParana = equivalente ? 'https://teamoparana.com.br/?lugar=' + encodeURIComponent(equivalente)
-      : 'https://teamoparana.com.br/?cidade=4113700';
+    const urlParana = equivalente ? IRMA_URL + '/?lugar=' + encodeURIComponent(equivalente)
+      : IRMA_URL + '/?cidade=4113700';
     const leitura = !!a.modoLeitura;
     const linkSmeSeguro = safeHttpsUrl(a.linkConhecerLondrina);
     const dataTxt = dataCarimbo ? ` (${escapeHtml(dataCarimbo.split('-').reverse().join('/'))})` : '';
@@ -310,7 +312,7 @@ export class FichaAtrativo {
             </div>
           </div>
           <p class="ficha-resumo">${escapeHtml(a.resumo)}</p>
-          <a class="ler-memoria ler-historia" href="/lugar/${escapeHtml(a.id)}/">Abrir a história deste lugar →</a>
+          <a class="ler-memoria ler-historia" href="${BASE}/lugar/${escapeHtml(a.id)}/">Abrir a história deste lugar →</a>
 
           <a class="rede-irma" href="${urlParana}">
             ${uiIconSvg('route', 22)}<span><b>Te Amo Paraná · Atlas estadual</b>${equivalente ? 'Ver este lugar na história do Paraná' : 'Descobrir Londrina na região norte'}</span> ${uiIconSvg('arrowRight', 18)}
@@ -447,6 +449,10 @@ export class FichaAtrativo {
 
     this.container.querySelector('[data-carimbar]')?.addEventListener('click', () => {
       this.callbacks.onAlternarCarimbo(a.id);
+    });
+
+    this.container.querySelectorAll('.ficha-rotas-externas a').forEach((link) => {
+      link.addEventListener('click', () => registrarUsoNcs('rota_gps', a.id));
     });
 
     // Compartilhamento nativo com fallback explícito para WhatsApp (respeita AbortError)

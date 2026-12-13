@@ -1,5 +1,7 @@
 import { ligarFicha, lembrar, normalizar, relevancia } from './lib/viagem';
 import { lerEndereco, linkDoGuia } from './lib/destino';
+import { BASE, SITE_URL } from './lib/rotas';
+import { registrarUsoNcs } from './lib/usoNcs';
 import './maplibre-minimal.css';
 import './style.css';
 import './styles/caderno.css';
@@ -85,6 +87,7 @@ const estado: EstadoApp = {
 document.querySelector('.preparar-guia')?.remove();
 document.getElementById('app')!.hidden = false;
 const elWorkspace = document.getElementById('workspace')!;
+elWorkspace.setAttribute('role', 'main');
 const elBarraRegioes = document.getElementById('barra-regioes')!;
 const elPainelLateral = document.getElementById('painel-lateral')!;
 const elPainelConteudo = document.getElementById('painel-conteudo')!;
@@ -259,6 +262,7 @@ const ficha = new FichaAtrativo(elFichaDrawer, {
       mostrarToast('O navegador não permitiu salvar a alteração.');
       return;
     }
+    if (res.carimbado) registrarUsoNcs('carimbo', atrativoId);
     estado.passaporte = res.estado;
     const atrativo = ATRATIVOS_POR_ID.get(atrativoId);
     ficha.atualizarEstadoCarimbo(res.carimbado, dataRegistro(res.estado, atrativoId));
@@ -404,6 +408,7 @@ function selecionarAtrativo(atrativo: Atrativo, voar = true, empurrarHistorico =
   const passeio = roteiroAtivo()?.paradas.includes(atrativo.id) ? estado.roteiroAtivoId : null;
   ligarFicha(elFichaDrawer, atrativo.id, passeio, true);
   lembrar({tipo:'lugar', id:atrativo.id, passeio:passeio || undefined, nome:atrativo.nomeCurto});
+  registrarUsoNcs('lugar', atrativo.id);
   if (painelAnterior) {
     for (const link of elFichaDrawer.querySelectorAll<HTMLAnchorElement>('.rede-irma, .ler-historia')) {
       link.addEventListener('click', () => {
@@ -426,6 +431,7 @@ function ativarRoteiro(roteiroId: string | null, atualizarHist = true): void {
     }
     sincronizarMapa();
     mapa.enquadrarRoteiro(r, ficha.estaAberta());
+    registrarUsoNcs('passeio', r.id);
     mostrarToast(`Roteiro ativo: ${r.nome} (${r.paradas.length} paradas · ${r.distanciaAprox})`);
   } else {
     sincronizarMapa();
@@ -550,7 +556,7 @@ function renderizarBannerRoteiro(roteiro: Roteiro | null): void {
   elRoteiroBanner.innerHTML = `
     <div class="roteiro-banner-info">
       <span class="roteiro-banner-kicker">${roteiro.paradas.length} paradas · ${escapeHtml(roteiro.duracao)} · ${escapeHtml(roteiro.distanciaAprox)}</span>
-      <a class="roteiro-bilhete" href="/passeios/${escapeHtml(roteiro.id)}/"><strong>${escapeHtml(roteiro.nome)}</strong><span>Ver paradas e imprimir</span></a>
+      <a class="roteiro-bilhete" href="${BASE}/passeios/${escapeHtml(roteiro.id)}/"><strong>${escapeHtml(roteiro.nome)}</strong><span>Ver paradas e imprimir</span></a>
     </div>
     <button type="button" class="roteiro-banner-sair" id="btn-limpar-roteiro" aria-label="Sair do roteiro ativo">
       ${uiIconSvg('close', 14)} Limpar
@@ -824,7 +830,7 @@ function renderizarAbaRoteiros(): void {
 
   elPainelConteudo.innerHTML = `
     <div class="roteiros-intro">
-      <a href="/passeios/" class="roteiro-bilhetes">Escolher pelo tempo disponível</a>
+      <a href="${BASE}/passeios/" class="roteiro-bilhetes">Escolher pelo tempo disponível</a>
       <p>Quanto tempo você tem hoje? Escolha um passeio e siga as paradas no mapa.</p>
     </div>
     <div class="roteiros-lista">
@@ -845,7 +851,7 @@ function renderizarAbaRoteiros(): void {
               <span>· ${escapeHtml(r.distanciaAprox)}</span>
             </div>
             <h3>${escapeHtml(r.nome)}</h3>
-            <a class="roteiro-folha" href="/passeios/${escapeHtml(r.id)}/">Ver paradas e imprimir</a>
+            <a class="roteiro-folha" href="${BASE}/passeios/${escapeHtml(r.id)}/">Ver paradas e imprimir</a>
             <p class="roteiro-sub">${escapeHtml(r.subtitulo)}</p>
             <p class="roteiro-desc">${escapeHtml(r.descricao)}</p>
             <div class="roteiro-foot">
@@ -906,7 +912,7 @@ function renderizarAbaRoteiros(): void {
     btn.addEventListener('click', async () => {
       const r = ROTEIROS.find((x) => x.id === btn.dataset.shareRoteiro);
       if (!r) return;
-      const urlRoteiro = `${window.location.origin}/roteiro/${encodeURIComponent(r.id)}/`;
+      const urlRoteiro = `${SITE_URL}/passeios/${encodeURIComponent(r.id)}/`;
       const textoShare = `Roteiro em Londrina: ${r.nome} (${r.duracao}, ${r.distanciaAprox}) — ${r.subtitulo} ${urlRoteiro}`;
       if (typeof navigator.share === 'function') {
         try {

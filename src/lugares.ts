@@ -1,5 +1,7 @@
 import { ligarFicha, lembrar, normalizar, relevancia } from './lib/viagem';
 import { alternarCarimbo, carregarPassaporte, dataRegistro, IDS_LEITURA } from './lib/passaporte';
+import { BASE } from './lib/rotas';
+import { registrarUsoNcs } from './lib/usoNcs';
 
 function carimbo(raiz: HTMLElement) {
   const botao = raiz.querySelector<HTMLButtonElement>('[data-carimbar]');
@@ -17,8 +19,9 @@ function carimbo(raiz: HTMLElement) {
   atualizar();
   botao.hidden = false;
   botao.addEventListener('click', () => {
-    const { salvo } = alternarCarimbo(carregarPassaporte(), id);
+    const { salvo, carimbado } = alternarCarimbo(carregarPassaporte(), id);
     atualizar();
+    if (salvo && carimbado) registrarUsoNcs('carimbo', id);
     if (!salvo) aviso.textContent = 'Seu navegador não permitiu salvar a alteração.';
   });
   window.addEventListener('pageshow', atualizar);
@@ -109,7 +112,7 @@ export function abrirRetrato(raiz: HTMLElement) {
   }
   if (desejado && desejado === raiz.querySelector<HTMLElement>('[data-percurso]')?.dataset.percurso) {
     const voltar = raiz.querySelector<HTMLAnchorElement>('.rt-topo a')!;
-    voltar.href = '/passeios/'+desejado+'/';
+    voltar.href = BASE + '/passeios/'+desejado+'/';
     voltar.textContent = '← Voltar ao passeio';
   }
   const id = raiz.dataset.retrato!;
@@ -123,7 +126,7 @@ export function abrirRetrato(raiz: HTMLElement) {
   if (origem.get('partida') && /^[a-z0-9_-]+$/.test(origem.get('partida')!)) {
     const voltar = raiz.querySelector<HTMLAnchorElement>('.rt-topo a')!;
     const params = new URLSearchParams({tema:origem.get('tema') || '', ver:id});
-    voltar.href = '/bussola/' + origem.get('partida') + '/?' + params;
+    voltar.href = BASE + '/bussola/' + origem.get('partida') + '/?' + params;
     voltar.textContent = '← Bússola';
   }
   carimbo(raiz);

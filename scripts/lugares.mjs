@@ -5,9 +5,18 @@ import { memoriaDaFicha } from '../src/lib/memoria.ts';
 import { bussola, cidadeSlug } from './bussola.mjs';
 import { paisagem } from './paisagem.mjs';
 import { posicao, prancha } from './cartografia.mjs';
+import {
+  BASE,
+  IRMA_URL,
+  SITE_URL,
+  altFoto,
+  jsonLdColecao,
+  jsonLdLugar,
+  rodapeInstitucionalHtml,
+} from './seo-jsonld.mjs';
 
 const leitura = a=>!!a.modoLeitura || a.id==='salto-apucaraninha' || /restrito/i.test(a.acesso);
-const endereco = (id,r='')=>'/lugar/'+id+'/'+(r?'?passeio='+r:'');
+const endereco = (id,r='')=>BASE+'/lugar/'+id+'/'+(r?'?passeio='+r:'');
 const num = n=>String(n).padStart(2,'0');
 const icone = d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="${d}"/></svg>`;
 const seta=icone('M2 12H22M15 5 22 12 15 19');
@@ -17,7 +26,7 @@ const linkSeguro=url=>typeof url==='string'&&/^https:\/\/[^/]/.test(url);
 function ativo(nome,ext,conteudo) {
   const path='/assets/'+nome+'-'+createHash('sha256').update(conteudo).digest('hex').slice(0,12)+'.'+ext;
   writeFileSync('dist'+path,conteudo);
-  return path;
+  return BASE+path;
 }
 
 export function preparar({ler, lugares, fotos, ld}) {
@@ -48,35 +57,35 @@ export function preparar({ler, lugares, fotos, ld}) {
 }
 
 export async function lugaresDaEdicao(ctx) {
-  const {local,ld,publicar,h}=ctx;
+  const {ler,local,ld,publicar,h}=ctx;
   const lista=preparar(ctx);
+  const odsMapa=new Map(ler('ods').map(o=>[o.codigo,o]));
   const sigla=ld?'LD':'PR',irma=ld?'Paraná':'Londrina';
-  const baseIrma=ld?'https://teamoparana.com.br':'https://teamolondrina.com.br';
+  const baseIrma=IRMA_URL;
   const estilo=ativo('lugares','css',readFileSync('src/styles/lugares.css','utf8'));
   const gravuras=new Map([...new Set(lista.map(t=>t.a.categoria))].map(c=>[c,ativo('paisagem','svg',paisagem(c,ld))]));
   const mapa=ativo('contorno','svg',prancha(ld).replace('<svg ',`<svg xmlns="http://www.w3.org/2000/svg" color="${ld?'#7a2b1b':'#0c3c33'}" font-family="serif" font-size="21" `));
   const porId=new Map(lista.map(t=>[t.id,t]));
   const localidade=t=>t.a.cidade||t.regiao;
-  const mapaDo=id=>'/?lugar='+id;
+  const mapaDo=id=>BASE+'/?lugar='+id;
   const outra=`<a href="${baseIrma}/lugares/">Te Amo ${irma} ↗</a>`;
   const foto=f=>`<a href="${h(f.origem)}" target="_blank" rel="noopener">${h(f.autor)}</a> · <a href="${h(f.licencaUrl)}" target="_blank" rel="noopener">${h(f.licenca)}</a>`;
   const data=f=>f.id==='sms-pery-historico'?'década de 1920':f.dataTexto;
   const apoio=(url,txt)=>linkSeguro(url)?`<a href="${h(url)}" target="_blank" rel="noopener">${h(txt)} ↗</a>`:'';
-  const quadro=(f,i)=>`<figure class="rt-foto" data-foto="${h(f.id)}">
-    <a class="rt-ampliar" href="/${h(f.arquivo)}" aria-label="Ampliar imagem ${i+1}"><img loading="lazy" src="/${h(f.arquivo)}" alt="${h(f.legenda)}" width="${f.largura}" height="${f.altura}">${aumentar}</a>
+  const quadro=(f,i,a)=>`<figure class="rt-foto" data-foto="${h(f.id)}">
+    <a class="rt-ampliar" href="${BASE}/${h(f.arquivo)}" aria-label="Ampliar imagem ${i+1}"><img loading="lazy" src="${BASE}/${h(f.arquivo)}" alt="${h(altFoto(f,a))}" width="${f.largura}" height="${f.altura}">${aumentar}</a>
     <figcaption><strong>${h(data(f))}</strong> ${h(f.legenda)}
-      <small>${foto(f)} · ${h(f.alterada)} · <a href="/atlas/#${f.id}">No atlas</a></small>
+      <small>${foto(f)} · ${h(f.alterada)} · <a href="${BASE}/atlas/#${f.id}">No atlas</a></small>
     </figcaption></figure>`;
   const navegacao=(t,r)=>{
     const k=r?.paradas.indexOf(t.id);
-    const pos=r?`<a href="/passeios/${r.id}/">${num(k+1)} / ${num(r.paradas.length)} · ${h(r.titulo)}</a>`:`<a href="/lugares/">Todos os lugares</a>`;
+    const pos=r?`<a href="${BASE}/passeios/${r.id}/">${num(k+1)} / ${num(r.paradas.length)} · ${h(r.titulo)}</a>`:`<a href="${BASE}/lugares/">Todos os lugares</a>`;
     const antes=k>0?`<a href="${endereco(r.paradas[k-1],r.id)}">← ${r.somenteLeitura?'Leitura':'Parada'} anterior</a>`:'';
-    // Sem roteiro, manter o leitor na região. A ordem é circular e não sugere uma trilha.
     const vizinhos=lista.filter(b=>b.a.regiao===t.a.regiao && b.estudo===t.estudo);
     const grupo=vizinhos.length>1?vizinhos:lista.filter(b=>b.estudo===t.estudo);
     if (!r && grupo.length===1) {
       return `<div data-percurso=""><div class="rt-voltar">${pos}</div>
-        <a class="rt-seguir" href="${ld?baseIrma:''}/passeios/povos-indigenas-acervos/"><span><small>Leituras · Te Amo Paraná</small>Quem conta essa história?</span>${seta}</a></div>`;
+        <a class="rt-seguir" href="${baseIrma}/passeios/povos-indigenas-acervos/"><span><small>Leituras · Te Amo Paraná</small>Quem conta essa história?</span>${seta}</a></div>`;
     }
     const proxima=r?porId.get(r.paradas[k+1]):grupo[(grupo.indexOf(t)+1)%grupo.length];
     const fim=!proxima;
@@ -98,12 +107,14 @@ export async function lugaresDaEdicao(ctx) {
        <img loading="lazy" width="600" height="450" alt="" src="${mapa}">
        <svg viewBox="0 0 600 450" aria-hidden="true"><g transform="translate(${xy.join(' ')})"><circle r="22" fill="#ad392c" opacity=".32"/><circle r="12" fill="#b62c18" stroke="#ffefd6" stroke-width="5"/></g></svg>
        <span>${h(regiao)} · Abrir mapa</span></a>`:'';
-    const top=estudo?'<a href="/lugares/">Lugares</a>':`<a href="${mapaDo(id)}">Mapa ↗</a>`;
+    const top=estudo?`<a href="${BASE}/lugares/">Lugares</a>`:`<a href="${mapaDo(id)}">Mapa ↗</a>`;
     const fontes=(d.fontes||[]).filter(s=>linkSeguro(s.url));
+    const odsBadges=(a.ods||[]).map(cod=>odsMapa.get(cod)).filter(Boolean);
+    const urlGps=!estudo&&Array.isArray(a.coords)?`https://www.google.com/maps/dir/?api=1&destination=${a.coords[1]},${a.coords[0]}`:'';
     const html=`<main id="edicao" class="retrato" data-retrato="${id}">
       <header class="rt-capa${f?'':' rt-gravura'}">
-        <img class="rt-fundo" data-gravura="${gravuras.get(a.categoria)}" fetchpriority="high" src="/${f?h(f.arquivo):gravuras.get(a.categoria).slice(1)}" alt="${f?h(f.legenda):''}">
-        <nav class="rt-topo"><a href="/">← Te Amo ${local}</a>${top}<button hidden id="enviar" aria-label="Compartilhar este lugar">${enviar}</button><span id="aviso-envio" role="status"></span></nav>
+        <img class="rt-fundo" data-gravura="${gravuras.get(a.categoria)}" fetchpriority="high" src="${f?BASE+'/'+h(f.arquivo):gravuras.get(a.categoria)}" alt="${f?h(altFoto(f,a)):''}">
+        <nav class="rt-topo"><a href="${BASE}/">← Te Amo ${local}</a>${top}<button hidden id="enviar" aria-label="Compartilhar este lugar">${enviar}</button><span id="aviso-envio" role="status"></span></nav>
         <div class="rt-titulo">
           <div class="rt-num"><span>${sigla} · ${numero}</span> <i></i> ${h(localidade(t))}${estudo?' · Só leitura':''}</div>
           <h1 class="${maiorPalavra>11?'rt-longo':maiorPalavra>9?'rt-medio':''}">${h(titulo)}</h1>
@@ -112,39 +123,46 @@ export async function lugaresDaEdicao(ctx) {
         <div class="rt-rodape">
           <a href="#historia" aria-label="Ler a história">${icone('M12 2V21M4 13 12 21 20 13')}</a>
           <small>${f?foto(f)+' · recorte':'Ilustração temática · Te Amo '+local}</small>
-          ${f?`<a href="/${h(f.arquivo)}" data-inteira aria-label="Ver a imagem inteira">${aumentar}</a>`:''}
+          ${f?`<a href="${BASE}/${h(f.arquivo)}" data-inteira aria-label="Ver a imagem inteira">${aumentar}</a>`:''}
         </div>
       </header>
       <nav class="rt-atalhos" aria-label="Nesta página">
         <a href="#informacoes">${estudo?'Para aprofundar':'Antes de ir'}</a>
-        ${t.irma?`<a data-irma href="${baseIrma}${endereco(t.irma)}">Te Amo ${irma} ↗</a>`:''}
+        <a href="${BASE}/regiao/${h(a.regiao)}/">${h(regiao)}</a>
+        <a href="${BASE}/o-que-fazer/${h(a.categoria)}/">${h(categoria)}</a>
+        ${t.irma?`<a data-irma href="${baseIrma}/lugar/${t.irma}/">Te Amo ${irma} ↗</a>`:''}
         <a href="#continuar">Continuar ↓</a>
       </nav>
       <article id="historia" class="rt-pagina">
         <div class="rt-texto">
-          <div class="rt-rubrica">${h(categoria)} · ${h(a.anoMarco.startsWith('Fase ')?regiao:a.anoMarco)}</div>
+          <div class="rt-rubrica"><a href="${BASE}/o-que-fazer/${h(a.categoria)}/">${h(a.subtipo||categoria)}</a> · <a href="${BASE}/regiao/${h(a.regiao)}/">${h(regiao)}</a> · ${h(a.anoMarco.startsWith('Fase ')?regiao:a.anoMarco)}</div>
           ${a.nome!==titulo?`<h2>${h(a.nome)}</h2>`:''}
+          ${a.seloEspecial?`<span class="rt-selo-extra">${h(a.seloEspecial)}</span>`:''}
           <p class="rt-abertura">${h(a.resumo)}</p>
           ${estudo?'<strong class="rt-aviso">Para leitura e pesquisa. Este registro não indica acesso livre.</strong>':''}
           <p>${h(d.porQueVisitar)}</p>
+          ${odsBadges.length?`<div class="rt-ods" aria-label="Objetivos de Desenvolvimento Sustentável">${odsBadges.map(o=>`<a href="${BASE}/agenda-2030/#ods-${o.numero}" style="background:${h(o.cor)}">ODS ${o.numero} · ${h(o.titulo)}</a>`).join('')}</div>`:''}
         </div>
         <aside class="rt-margem">
           ${f?`<section class="rt-album" aria-label="Imagens do acervo">
             ${galeria?`<div class="rt-comandos" hidden><button data-delta="-1" aria-label="Imagem anterior">←</button><span role="status"></span><button data-delta="1" aria-label="Próxima imagem">→</button></div>`:''}
-            ${fotosAqui.map(quadro).join('')}
-          </section>`:mapaLocal||`<img class="rt-selo" src="/carimbo.svg" alt="Te Amo ${local}">`}
+            ${fotosAqui.map((item,idx)=>quadro(item,idx,a)).join('')}
+          </section>`:mapaLocal||`<img class="rt-selo" src="${BASE}/carimbo.svg" alt="Te Amo ${local}">`}
         </aside>
         <div class="rt-texto rt-conta">
           <h2>Da memória do lugar</h2><p>${h(d.voceSabia)}</p>
           ${memoria?`<a class="rt-ponte" href="${memoria}">Abrir a memória de Londrina ${seta}</a>`:''}
-          ${t.irma?`<a class="rt-ponte" data-irma href="${baseIrma}${endereco(t.irma)}">Este lugar no Te Amo ${irma} ${seta}</a>`:''}
+          ${linkSeguro(a.linkLondrina2D)?`<a class="rt-ponte" href="${h(a.linkLondrina2D)}">Ver em três épocas no Londrina 2D ${seta}</a>`:''}
+          ${linkSeguro(a.linkConhecerLondrina)?`<a class="rt-ponte" href="${h(a.linkConhecerLondrina)}" target="_blank" rel="noopener">Estudo da Cidade (SME Londrina) ${seta}</a>`:''}
+          ${t.irma?`<a class="rt-ponte" data-irma href="${baseIrma}/lugar/${t.irma}/">Este lugar no Te Amo ${irma} ${seta}</a>`:''}
         </div>
       </article>
       <section id="informacoes" class="rt-agenda">
         <div class="rt-texto">
           <h2>${estudo?'Para aprofundar':'Antes de ir'}</h2>
           <p>${h(d.dicaPratica)}</p>
-          ${estudo?'':`<dl><dt>Onde</dt><dd>${h(a.endereco)}</dd><dt>Acesso</dt><dd>${h(a.acesso)}</dd><dt>Visita</dt><dd>${h(a.tempoVisita)}</dd></dl>
+          ${a.acessibilidade?`<p class="rt-acess"><strong>Acessibilidade (informação não conferida; confirme com o local antes de ir):</strong> ${h(a.acessibilidade)}</p>`:''}
+          ${estudo?'':`<dl><dt>Onde</dt><dd>${h(a.endereco)}</dd><dt>Acesso</dt><dd>${h(a.acesso)}${a.faixaPreco?` · ${h(a.faixaPreco)}`:''}</dd><dt>Visita</dt><dd>${h(a.tempoVisita)}</dd></dl>
           <details><summary>Horários e informações de visita</summary>
             <p>${h(a.horarios)}</p><p>Confirme os horários e as condições de acesso antes de sair.</p>
             ${apoio(a.linkOficial,'Site oficial')} ${servico}
@@ -152,21 +170,24 @@ export async function lugaresDaEdicao(ctx) {
           ${fontes.length?`<details><summary>Fontes e referências</summary>${fontes.map(s=>apoio(s.url,s.label)).join('')}</details>`:''}
         </div>
         <div class="rt-passaporte">${f?mapaLocal:''}
-          ${!estudo?`<a href="/bussola/${ld?id:cidadeSlug(a.cidade)}/">${ld?'Descobrir por perto':'Sair de '+h(a.cidade)} ${seta}</a>`:''}
-          <button type="button" data-carimbar aria-pressed="false" hidden>${estudo?'':'<img alt="" width="70" height="70" src="/carimbo.svg">'}<span>${estudo?'Marcar como lido':'Carimbar visita no passaporte'}</span></button><small role="status"></small>
-          ${f?`<a href="/atlas/#lugar-${id}">${estudo?'Ver no acervo':'Abrir o atlas de fotos'} ${seta}</a>`:''}
+          ${urlGps?`<a class="rt-gps-cta" data-gps-cta href="${h(urlGps)}" target="_blank" rel="noopener">Como chegar (Google Maps) ↗</a>`:''}
+          ${!estudo?`<a href="${BASE}/bussola/${ld?id:cidadeSlug(a.cidade)}/">${ld?'Descobrir por perto':'Sair de '+h(a.cidade)} ${seta}</a>`:''}
+          <button type="button" data-carimbar aria-pressed="false" hidden>${estudo?'':'<img alt="" width="70" height="70" src="'+BASE+'/carimbo.svg">'}<span>${estudo?'Marcar como lido':'Carimbar visita no passaporte'}</span></button><small role="status"></small>
+          ${f?`<a href="${BASE}/atlas/#lugar-${id}">${estudo?'Ver no acervo':'Abrir o atlas de fotos'} ${seta}</a>`:''}
         </div>
       </section>
       <nav id="continuar" class="rt-proximo" aria-label="Continuar a leitura">
         ${navegacao(t,percurso)}
         ${rotasAqui.filter(r=>r!==percurso).map(r=>`<template>${navegacao(t,r)}</template>`).join('')}
-        <footer><a href="/lugares/">Lugares</a><a href="/passeios/">Passeios</a>${outra}</footer>
+        <footer><a href="${BASE}/lugares/">Lugares</a><a href="${BASE}/passeios/">Passeios</a><a href="${BASE}/escola/">Escola</a><a href="${BASE}/sobre/">Sobre</a>${outra}</footer>
+        ${rodapeInstitucionalHtml(true)}
       </nav>
       ${f?`<dialog class="rt-sala" aria-label="Imagens em tela cheia"><button aria-label="Fechar" autofocus>×</button>
         <div></div>${galeria?`<nav><button data-delta="-1" aria-label="Imagem anterior">←</button><span role="status"></span><button data-delta="1" aria-label="Próxima imagem">→</button></nav>`:''}</dialog>`:''}
     </main>`;
     assert(!/undefined|\[object Object\]/.test(html),id);
-    await publicar('lugar',id,'Lugares  /  '+(a.cidade||local),a.nome,a.resumo,a.cidade||'Londrina, Paraná',f,{html,estilo,chamada:titulo});
+    const jsonLd = jsonLdLugar({ a, d, estudo, fotosAqui, url: `${SITE_URL}/lugar/${id}/`, regiao, categoria });
+    await publicar('lugar',id,'Lugares  /  '+(a.cidade||local),a.nome,a.resumo,a.cidade||'Londrina, Paraná',f,{html,estilo,chamada:titulo,jsonLd});
   }
   await indice({lista,local,outra,h,estilo,publicar});
   await bussola(ctx,lista,gravuras);
@@ -176,12 +197,12 @@ async function indice({lista,local,outra,h,estilo,publicar}) {
   const grupos=[...new Set(lista.map(t=>t.regiao))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
   const tema=local==='Londrina'?'aterro-igapo':'pg-buraco-do-padre';
   const titulo='Lugares de '+(local==='Londrina'?local:'todo o Paraná');
-  const descricao=`${lista.length} histórias para ler. Explore por lugar, região ou tema.`;
+  const descricao=`${lista.length} histórias de Londrina para ler e visitar. Explore por lugar, região, tema ou ODS no guia gratuito da NCS.`;
   const html=`<main id="edicao" class="retrato rt-indice" data-lugares>
-    <nav class="rt-topo"><a href="/">← Te Amo ${local}</a>${outra}</nav>
+    <nav class="rt-topo"><a href="${BASE}/">← Te Amo ${local}</a>${outra}</nav>
     <header><span class="rt-num">${lista.length} histórias <i></i> Índice</span>
       <h1>${titulo}</h1>
-      <a class="ir-bussola" href="/bussola/">Escolher pelo ponto de partida →</a>
+      <a class="ir-bussola" href="${BASE}/bussola/">Escolher pelo ponto de partida →</a>
       <form hidden role="search">
         <label>O que você procura?<input type="search" placeholder="Nome, região ou tema" maxlength="90"></label>
         <label>Região<select><option value="">Todas</option>${grupos.map(g=>`<option>${h(g)}</option>`).join('')}</select></label>
@@ -194,8 +215,15 @@ async function indice({lista,local,outra,h,estilo,publicar}) {
         <span>${h(t.a.cidade||t.categoria)}</span><strong>${h(t.titulo)}</strong>
         <small>${t.estudo?'Só leitura':t.fotosAqui.length?num(t.fotosAqui.length)+' '+(t.fotosAqui.length===1?'imagem':'imagens'):h(t.categoria)}</small>${seta}</a>`).join('')}
     </section>`).join('')}
-    <footer><a href="/atlas/">Atlas de fotos</a><a href="/passeios/">Passeios</a>${outra}</footer>
+    <footer><a href="${BASE}/atlas/">Atlas de fotos</a><a href="${BASE}/passeios/">Passeios</a><a href="${BASE}/distritos/">9 Distritos</a><a href="${BASE}/sobre/">Sobre &amp; NCS</a>${outra}</footer>
+    ${rodapeInstitucionalHtml(false)}
   </main>`;
   const f=lista.find(t=>t.id===tema).fotosAqui[0];
-  await publicar('lugares','','Lugares  /  '+local,titulo,descricao,lista.length+' histórias',f,{html,estilo});
+  const jsonLd=jsonLdColecao({
+    titulo,
+    descricao,
+    url:`${SITE_URL}/lugares/`,
+    itens:lista.map(t=>({nome:t.a.nome,url:`${SITE_URL}/lugar/${t.id}/`})),
+  });
+  await publicar('lugares','','Lugares  /  '+local,titulo,descricao,lista.length+' histórias',f,{html,estilo,jsonLd});
 }

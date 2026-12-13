@@ -11,7 +11,7 @@ test('o Memorial oferece três leituras autorais, com fontes e sem reproduzir pl
   const ficha=lugares.get('memorial-do-pioneiro');
   assert.match(ficha.voceSabia,/Pioneiro Desconhecido/);
   assert.doesNotMatch(JSON.stringify(ficha),/primeiro totem|primeira (coluna|placa)|Desbravador Desconhecido/i);
-  assert.equal(memoriaDaFicha(ficha.id),'https://teamolondrina.com.br/memoria/memorial/');
+  assert.equal(memoriaDaFicha(ficha.id),'https://ncs.org.br/te-amo-londrina/memoria/memorial/');
   const folhas=new Set();
   await memorias({ler,h:String,fotos,lugares,publicar:async(tipo,slug,serie,titulo,descricao,etiqueta,foto,{html})=>{
     assert(!folhas.has(slug));
@@ -20,7 +20,7 @@ test('o Memorial oferece três leituras autorais, com fontes e sem reproduzir pl
     if (slug!=='memorial') return;
     assert(!foto && !html.includes('<img'));
     assert.equal((html.match(/type="radio"/g)||[]).length,3);
-    for (const dest of ['codel.londrina.pr.gov.br','repositorio.unesp.br','blog.londrina.pr.gov.br','/memoria/arol/','/quarto-ano/memorias/','/passeios/rota-negra-e-indigena/']) assert(html.includes(dest),dest);
+    for (const dest of ['codel.londrina.pr.gov.br','repositorio.unesp.br','blog.londrina.pr.gov.br','/te-amo-londrina/memoria/arol/','/te-amo-parana/quarto-ano/memorias/','/te-amo-londrina/passeios/rota-negra-e-indigena/']) assert(html.includes(dest),dest);
   }});
   assert(folhas.has('memorial') && folhas.has('arol'));
 });

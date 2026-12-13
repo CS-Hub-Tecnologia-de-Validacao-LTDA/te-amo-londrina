@@ -13,7 +13,7 @@ const locais = new Map(dados('atrativos').map(a=>[a.id,a]));
 const fotos = new Map(dados('fotos').fotos.map(f=>[f.id,f]));
 
 test('a capa oferece todos os roteiros uma vez, cada um com pergunta e percurso irmão',()=>{
-  assert.match(readFileSync('index.html','utf8'),/href="\/passeios\/"/);
+  assert.match(readFileSync('index.html','utf8'),/href="\/te-amo-londrina\/passeios\/"/);
   assert.equal(guias.length,rotas.size);
   assert.deepEqual(new Set(guias.map(g=>g.id)),new Set(rotas.keys()));
   assert.equal(new Set(guias.map(g=>g.pergunta)).size,guias.length);
@@ -49,12 +49,12 @@ test('percursos de leitura ficam no grupo escolar e as memórias abrem em Londri
       if (r.somenteLeitura || locais.get(id).modoLeitura) assert.equal(g.grupo,'Com a turma');
       const link=memoriaDaFicha(id);
       if (link) {
-        assert.match(link,/^https:\/\/teamolondrina\.com\.br\/memoria\/[a-z-]+\/$/);
+        assert.match(link,/^https:\/\/ncs\.org\.br\/te-amo-londrina\/memoria\/[a-z-]+\/$/);
         paginas.add(link);
       }
     }
   }
-  assert.ok(paginas.has('https://teamolondrina.com.br/memoria/estacao/'));
+  assert.ok(paginas.has('https://ncs.org.br/te-amo-londrina/memoria/estacao/'));
 });
 
 test('cada parada usa a foto creditada da ficha ou uma nota própria sem imagem substituta',async()=>{
