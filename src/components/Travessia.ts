@@ -205,6 +205,7 @@ export function montarTravessia(dialog: HTMLDialogElement, acoes: Acoes) {
           await navigator.clipboard.writeText(link.href);
           el('.via-noticia').textContent = 'Link da parada copiado!';
         }
+        registrarUsoNcs('compartilhou', 'travessia:' + e.slug);
       } catch (err) {
         if (!(err instanceof Error && err.name === 'AbortError')) el('.via-noticia').textContent = link.href;
       }

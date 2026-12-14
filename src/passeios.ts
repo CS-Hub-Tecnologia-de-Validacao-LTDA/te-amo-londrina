@@ -2,6 +2,7 @@ import { normalizar, ultimaParada } from './lib/viagem';
 import { memoriaDaFicha } from './lib/memoria';
 import { carregarPassaporte } from './lib/passaporte';
 import { safeStorageGet } from './lib/html';
+import { registrarUsoNcs } from './lib/usoNcs';
 
 const chave = (id: string) => 'te-amo:passeio:v1:' + id;
 const guardado = (id: string) => safeStorageGet('local', chave(id)) === '1';
@@ -13,7 +14,10 @@ export function montarPasseios(el: HTMLElement) {
     const btn = el.querySelector<HTMLButtonElement>('[data-guardar]')!;
     const imprimir = el.querySelector<HTMLButtonElement>('[data-imprimir]')!;
     imprimir.hidden = btn.hidden = false;
-    imprimir.addEventListener('click',()=>window.print());
+    imprimir.addEventListener('click',()=>{
+      registrarUsoNcs('plano_aula_impresso', id);
+      window.print();
+    });
     const pontos = el.querySelectorAll<HTMLElement>('[data-ponto]');
     const msg = el.querySelector<HTMLElement>('.bil-retorno')!;
     for (const ponto of pontos) {

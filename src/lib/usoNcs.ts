@@ -11,7 +11,10 @@ export type EventoUsoNcs =
   | 'rota_gps'
   | 'display_qr'
   | 'postal'
-  | 'escola';
+  | 'escola'
+  | 'plano_aula_impresso'
+  | 'compartilhou'
+  | 'visitou_ncs';
 
 const ENDPOINT = '/uso-externo/te-amo-londrina';
 const CHAVE_PREFIXO = 'ncs:uso:te-amo-londrina:';
