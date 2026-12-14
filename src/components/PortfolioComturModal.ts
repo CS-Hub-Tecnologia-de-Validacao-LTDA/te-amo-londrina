@@ -487,7 +487,7 @@ export class PortfolioComturModal {
     btnBaixar?.addEventListener('click', async () => {
       const { baixarDisplayQrPng } = await import('../lib/displayQr');
       const ok = await baixarDisplayQrPng(canvas, this.nomeHostQr);
-      if (ok) registrarUsoNcs('display_qr');
+      if (ok) registrarUsoNcs('display_qr', this.roteiroQrId || 'geral');
       this.onToast(ok ? 'Display QR imprimível salvo em PNG!' : 'Não foi possível gerar o PNG do Display QR.');
     });
   }

@@ -124,6 +124,7 @@ if (retrato && abreAtlas(new URLSearchParams(location.search))) {
           await navigator.clipboard.writeText(link);
           mensagem.textContent = 'Link copiado!';
         }
+        registrarUsoNcs('compartilhou', caminhoAtual);
       } catch (e) {
         if (!(e instanceof Error && e.name === 'AbortError')) mensagem.textContent = link;
       }
@@ -174,3 +175,12 @@ if (folha) {
   });
   folha.hidden=false;
 }
+
+document.addEventListener('click', (ev) => {
+  const link = (ev.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a[href^="https://ncs.org.br/"]');
+  if (!link) return;
+  const path = new URL(link.href).pathname;
+  if (!path.startsWith('/te-amo-londrina')) {
+    registrarUsoNcs('visitou_ncs', path);
+  }
+});
