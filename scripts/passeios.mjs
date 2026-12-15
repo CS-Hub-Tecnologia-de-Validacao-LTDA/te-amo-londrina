@@ -173,7 +173,7 @@ export async function passeios(ctx) {
     ${cabeca(true)}
     <div class="bil-inicio">
       <div><p>${numero(escolhas.length)} roteiros · Te Amo ${local}</p><h1>Quanto tempo<br> você tem?</h1><a class="ir-bussola" href="${BASE}/bussola/">Escolher pelo ponto de partida →</a></div>
-      <img src="${BASE}/carimbo.svg" alt="" width="125" height="125">
+      <img src="${BASE}/carimbo.svg?v=3" alt="" width="125" height="125">
     </div>
     <section class="bil-filtro" hidden aria-label="Escolher passeio">
       <div role="group" aria-label="Duração ou tipo">

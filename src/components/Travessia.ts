@@ -49,7 +49,7 @@ export function montarTravessia(dialog: HTMLDialogElement, acoes: Acoes) {
   dialog.innerHTML = `
     <div class="via-palco" tabindex="-1" autofocus>
       <button class="via-fundo" type="button" data-cena aria-label="Ampliar a fotografia"></button>
-      <img class="via-carimbo" src="./carimbo.svg" alt="" />
+      <img class="via-carimbo" src="./carimbo.svg?v=3" alt="" />
       <header class="via-topo">
         <div class="via-marca">${marcaLondrinaSvg(43)}<div><a href="${BASE}/" class="via-capa" aria-label="Voltar à capa de Te Amo Londrina">Te Amo Londrina</a><small><a href="${IRMA_URL}/?viagem=londrina">Conheça o Paraná ${icon('arrowRight',12)}</a></small></div></div>
         <div class="via-acoes">
