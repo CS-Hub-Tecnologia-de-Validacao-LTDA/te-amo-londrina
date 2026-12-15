@@ -36,12 +36,18 @@ test('o texto curvo do carimbo tem largura travada abaixo do arco', () => {
   }
 });
 
-// Quem já abriu o site guarda o carimbo antigo; o endereço com versão força o novo.
+// O ncs.org.br guarda o carimbo em cache mesmo com ?v= no endereço; um nome novo de arquivo escapa desse cache.
 test('toda página pede o carimbo com versão', () => {
   const arquivos = ['index.html', 'src/components/Travessia.ts', 'src/lib/postalTravessia.ts', 'src/styles/capa.css', 'src/styles/caderno.css', 'scripts/passeios.mjs', 'scripts/lugares.mjs'];
   for (const f of arquivos) {
     const txt = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-    const sem = txt.match(/carimbo\.svg(?!\?v=)/g) ?? [];
-    assert.equal(sem.length, 0, `${f} pede carimbo.svg sem versão`);
+    const velho = txt.match(/carimbo\.svg/g) ?? [];
+    assert.equal(velho.length, 0, `${f} ainda pede carimbo.svg; use carimbo-v4.svg, que nenhum cache guardou`);
+    assert.ok(txt.includes('carimbo-v4.svg'), `${f} não pede carimbo-v4.svg`);
   }
+});
+
+test('carimbo-v4.svg é igual ao carimbo.svg', () => {
+  const novo = readFileSync(new URL('../public/carimbo-v4.svg', import.meta.url), 'utf8');
+  assert.equal(novo, svg);
 });

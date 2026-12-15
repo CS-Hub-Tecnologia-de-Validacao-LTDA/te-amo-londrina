@@ -36,7 +36,7 @@ export async function baixar(f:FotoRegistro,slug:string,ordem:string,verso:boole
   const img = new Image();
   img.src='./'+f.arquivo;
   const selo = new Image();
-  selo.src='./carimbo.svg?v=4';
+  selo.src='./carimbo-v4.svg';
   // A foto e os créditos são indispensáveis. A perda de um ornamento não impede o download.
   const [ ,comSelo ] = await Promise.all([
     img.decode(), selo.decode().then(()=>true,()=>false),
