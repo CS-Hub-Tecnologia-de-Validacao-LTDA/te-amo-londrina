@@ -100,7 +100,7 @@ body:has(#edicao),body:has(.erro-carregar){margin:0;background:var(--linho) var(
 #edicao .convite,#edicao .indice h2{text-wrap:balance}
 
 .preparar-guia{position:fixed;inset:0;color:var(--linho);background:var(--capa) var(--grana);display:grid;place-content:center;justify-items:center;text-align:center;padding:2rem;font:600 clamp(1.75rem,4vw,3.4rem)/1.1 var(--mao)}
-.preparar-guia:before{content:'';display:block;width:88px;height:88px;margin-bottom:1rem;transform:rotate(-10deg);border-radius:50%;background:var(--linho) url('/te-amo-londrina/carimbo.svg?v=3') center/contain}
+.preparar-guia:before{content:'';display:block;width:88px;height:88px;margin-bottom:1rem;transform:rotate(-10deg);border-radius:50%;background:var(--linho) url('/te-amo-londrina/carimbo.svg?v=4') center/contain}
 #edicao .vitrine figcaption{max-width:90%}
 @media(max-width:360px){#edicao .folio span{gap:4px}#edicao .folio svg{width:18px;height:18px}}
 

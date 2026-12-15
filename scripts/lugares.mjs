@@ -147,7 +147,7 @@ export async function lugaresDaEdicao(ctx) {
           ${f?`<section class="rt-album" aria-label="Imagens do acervo">
             ${galeria?`<div class="rt-comandos" hidden><button data-delta="-1" aria-label="Imagem anterior">←</button><span role="status"></span><button data-delta="1" aria-label="Próxima imagem">→</button></div>`:''}
             ${fotosAqui.map((item,idx)=>quadro(item,idx,a)).join('')}
-          </section>`:mapaLocal||`<img class="rt-selo" src="${BASE}/carimbo.svg?v=3" alt="Te Amo ${local}">`}
+          </section>`:mapaLocal||`<img class="rt-selo" src="${BASE}/carimbo.svg?v=4" alt="Te Amo ${local}">`}
         </aside>
         <div class="rt-texto rt-conta">
           <h2>Da memória do lugar</h2><p>${h(d.voceSabia)}</p>
@@ -172,7 +172,7 @@ export async function lugaresDaEdicao(ctx) {
         <div class="rt-passaporte">${f?mapaLocal:''}
           ${urlGps?`<a class="rt-gps-cta" data-gps-cta href="${h(urlGps)}" target="_blank" rel="noopener">Como chegar (Google Maps) ↗</a>`:''}
           ${!estudo?`<a href="${BASE}/bussola/${ld?id:cidadeSlug(a.cidade)}/">${ld?'Descobrir por perto':'Sair de '+h(a.cidade)} ${seta}</a>`:''}
-          <button type="button" data-carimbar aria-pressed="false" hidden>${estudo?'':'<img alt="" width="70" height="70" src="'+BASE+'/carimbo.svg?v=3">'}<span>${estudo?'Marcar como lido':'Carimbar visita no passaporte'}</span></button><small role="status"></small>
+          <button type="button" data-carimbar aria-pressed="false" hidden>${estudo?'':'<img alt="" width="70" height="70" src="'+BASE+'/carimbo.svg?v=4">'}<span>${estudo?'Marcar como lido':'Carimbar visita no passaporte'}</span></button><small role="status"></small>
           ${f?`<a href="${BASE}/atlas/#lugar-${id}">${estudo?'Ver no acervo':'Abrir o atlas de fotos'} ${seta}</a>`:''}
         </div>
       </section>
