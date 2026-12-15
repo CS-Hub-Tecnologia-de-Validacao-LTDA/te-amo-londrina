@@ -8,8 +8,8 @@
  <circle cx="80" cy="80" r="72.5" stroke-width=".8" stroke-dasharray="1 2"/>
  <circle cx="80" cy="80" r="53"/>
  <g font-family="Georgia,serif" font-weight="bold" font-size="13" letter-spacing="1.4" text-anchor="middle" fill="#953820" stroke="none">
-  <text><textPath href="#norte" startOffset="50%" textLength="164" lengthAdjust="spacing">TE AMO LONDRINA</textPath></text>
-  <text font-size="12.5" letter-spacing="2.4"><textPath href="#sul" startOffset="50%" textLength="196" lengthAdjust="spacing">NORTE DO PARANÁ</textPath></text>
+  <text><textPath href="#norte" startOffset="50%" textLength="148" lengthAdjust="spacing">TE AMO LONDRINA</textPath></text>
+  <text font-size="12.5" letter-spacing="2.4"><textPath href="#sul" startOffset="50%" textLength="184" lengthAdjust="spacing">NORTE DO PARANÁ</textPath></text>
   <path d="m17 75 1.6 4.4 4.4 1.6-4.4 1.6L17 87l-1.6-4.4L11 81l4.4-1.6ZM143 75l1.6 4.4 4.4 1.6-4.4 1.6L143 87l-1.6-4.4L137 81l4.4-1.6Z"/>
  </g>
  <g clip-path="url(#b)">

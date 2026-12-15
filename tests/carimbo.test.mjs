@@ -32,7 +32,7 @@ test('o texto curvo do carimbo tem largura travada abaixo do arco', () => {
     const raio = Number(new RegExp(`id="${id}" d="M[\\d.]+ [\\d.]+a([\\d.]+)`).exec(svg)?.[1]);
     const trava = Number(/textLength="([\d.]+)"/.exec(attrs)?.[1]);
     assert.ok(trava > 0, `arco ${id} sem textLength`);
-    assert.ok(trava <= Math.PI * raio * 0.9, `textLength de ${id} (${trava}) passa de 90% do arco`);
+    assert.ok(trava <= Math.PI * raio * 0.85, `textLength de ${id} (${trava}) passa de 85% do arco e encosta nas estrelas`);
   }
 });
 
